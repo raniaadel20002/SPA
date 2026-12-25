@@ -33,13 +33,15 @@ const ACTIVE_NAV_ITEMS = [
   { label: 'Gallery', href: '/admin/gallery', icon: FiImage },
   { label: 'Blogs', href: '/admin/blogs', icon: FiBookOpen },
   { label: 'Website FAQs', href: '/admin/faqs', icon: FiHelpCircle },
+  { label: 'Package Reviews', href: '/admin/reviews', icon: FiMessageSquare },
   { label: 'Settings', href: '/admin/settings', icon: FiSettings },
   { label: 'Admins', href: '/admin/admins', icon: FiShield },
 ] as const
 
-const PENDING_NAV_ITEMS = [
-  { label: 'Reviews', icon: FiMessageSquare },
-] as const
+const PENDING_NAV_ITEMS: ReadonlyArray<{
+  label: string
+  icon: typeof FiMessageSquare
+}> = []
 
 export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
   const pathname = usePathname()

@@ -1,10 +1,18 @@
 export { packageKeys } from './hooks/packageKeys'
-export { usePackage, usePackages } from './hooks/usePackages'
+export { usePackage, usePackageFAQs, usePackages } from './hooks/usePackages'
 export {
   useCreatePackage,
+  useCreatePackageFAQ,
   useDeactivatePackage,
+  useDeletePackageFAQ,
+  useDeletePackageImage,
   useReactivatePackage,
+  useSetPrimaryPackageImage,
   useUpdatePackage,
+  useUpdatePackageFAQ,
+  useUploadPackageImages,
 } from './hooks/usePackageMutations'
+export { packageFAQsService } from './services/packageFAQsService'
+export { packageImagesService } from './services/packageImagesService'
 export { packagesService } from './services/packagesService'
 export type * from './types'

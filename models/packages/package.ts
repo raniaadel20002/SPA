@@ -71,3 +71,49 @@ export interface UpdatePackageDto {
   priceAfterDiscount: number
   programIds: number[]
 }
+
+export interface UploadedPackageImage {
+  id: number
+  imageUrl: string
+}
+
+export interface UploadPackageImagesDto {
+  id: number
+  images: File[]
+}
+
+export interface DeletePackageImageDto {
+  id: number
+  imageId: number
+}
+
+export interface SetPrimaryPackageImageDto {
+  id: number
+  imageId: number
+}
+
+export interface PackageFAQ {
+  id: number
+  entityType: string
+  entityId: number
+  text: string
+  answer: string
+  createdAt: string
+}
+
+export interface GetPackageFAQsParams extends PaginationParams {
+  PackageId?: number
+  acceptLanguage?: string
+}
+
+export interface CreatePackageFAQDto {
+  packageId: number
+  text: LocalizedTextFields
+  answer: LocalizedTextFields
+}
+
+export interface UpdatePackageFAQDto {
+  id: number
+  text: LocalizedTextFields
+  answer: LocalizedTextFields
+}

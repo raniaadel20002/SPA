@@ -1,7 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { FiEdit2, FiPlus, FiPower } from 'react-icons/fi'
+import {
+  FiEdit2,
+  FiHelpCircle,
+  FiImage,
+  FiPlus,
+  FiPower,
+} from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import {
@@ -10,7 +16,9 @@ import {
   useReactivatePackage,
   type Package,
 } from '@/features/packages'
+import { PackageFAQs } from '../PackageFAQs/PackageFAQs'
 import { PackageForm } from '../PackageForm/PackageForm'
+import { PackageImages } from '../PackageImages/PackageImages'
 
 export function PackagesTable() {
   const [locale, setLocale] = useState('en')
@@ -23,6 +31,8 @@ export function PackagesTable() {
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editing, setEditing] = useState<Package | null>(null)
+  const [imagesTarget, setImagesTarget] = useState<Package | null>(null)
+  const [faqsTarget, setFaqsTarget] = useState<Package | null>(null)
   const packages = data?.data ?? []
 
   const toggleStatus = (pkg: Package) => {
@@ -106,6 +116,22 @@ export function PackagesTable() {
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
+                          onClick={() => setImagesTarget(pkg)}
+                          aria-label={`Images for ${pkg.name}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                        >
+                          <FiImage size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFaqsTarget(pkg)}
+                          aria-label={`FAQs for ${pkg.name}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                        >
+                          <FiHelpCircle size={14} />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => {
                             setEditing(pkg)
                             setDrawerOpen(true)
@@ -140,6 +166,26 @@ export function PackagesTable() {
           pkg={editing}
           locale={locale}
           onClose={() => setDrawerOpen(false)}
+        />
+      )}
+
+      {imagesTarget && (
+        <PackageImages
+          key={`images-${imagesTarget.id}`}
+          open={Boolean(imagesTarget)}
+          pkg={imagesTarget}
+          locale={locale}
+          onClose={() => setImagesTarget(null)}
+        />
+      )}
+
+      {faqsTarget && (
+        <PackageFAQs
+          key={`faqs-${faqsTarget.id}`}
+          open={Boolean(faqsTarget)}
+          pkg={faqsTarget}
+          locale={locale}
+          onClose={() => setFaqsTarget(null)}
         />
       )}
     </AdminShell>

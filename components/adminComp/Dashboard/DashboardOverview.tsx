@@ -9,6 +9,7 @@ import {
   FiHelpCircle,
   FiImage,
   FiLayers,
+  FiMessageSquare,
   FiPackage,
   FiSettings,
   FiShield,
@@ -24,6 +25,7 @@ import { useGalleryImages } from '@/features/gallery'
 import { useHeroImages } from '@/features/hero-images'
 import { usePackages } from '@/features/packages'
 import { usePrograms } from '@/features/programs'
+import { useAdminPackageReviews } from '@/features/reviews'
 import { useSettings } from '@/features/settings'
 
 export function DashboardOverview() {
@@ -47,6 +49,10 @@ export function DashboardOverview() {
   const blogsQuery = useBlogs({ acceptLanguage: locale })
   const bookingsQuery = useBookings({ PageNumber: 1, PageSize: 50 })
   const faqsQuery = useWebsiteFAQs({ acceptLanguage: locale })
+  const packageReviewsQuery = useAdminPackageReviews({
+    PageNumber: 1,
+    PageSize: 50,
+  })
   const settingsQuery = useSettings({ PageNumber: 1, PageSize: 50 })
   const adminsQuery = useAdmins()
 
@@ -106,6 +112,13 @@ export function DashboardOverview() {
       isLoading: faqsQuery.isLoading,
       href: '/admin/faqs',
       icon: FiHelpCircle,
+    },
+    {
+      label: 'Package Reviews',
+      count: packageReviewsQuery.data?.data?.length,
+      isLoading: packageReviewsQuery.isLoading,
+      href: '/admin/reviews',
+      icon: FiMessageSquare,
     },
     {
       label: 'Settings',
@@ -174,8 +187,9 @@ export function DashboardOverview() {
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             {
-              name: 'Reviews',
-              detail: 'Requires program, package, and project reviews APIs.',
+              name: 'Program & Project Reviews',
+              detail:
+                'Package reviews are connected; program and overall project reviews APIs are still pending.',
             },
           ].map((item) => (
             <div

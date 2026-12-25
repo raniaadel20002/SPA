@@ -6,12 +6,21 @@ import {
   type UseMutationOptions,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { packageFAQsService } from '@/features/packages/services/packageFAQsService'
+import { packageImagesService } from '@/features/packages/services/packageImagesService'
 import { packagesService } from '@/features/packages/services/packagesService'
 import type {
   ApiResponse,
   CreatePackageDto,
+  CreatePackageFAQDto,
+  DeletePackageImageDto,
   Package,
+  PackageFAQ,
+  SetPrimaryPackageImageDto,
   UpdatePackageDto,
+  UpdatePackageFAQDto,
+  UploadPackageImagesDto,
+  UploadedPackageImage,
 } from '@/features/packages/types'
 import { extractApiErrorMessage } from '@/shared/utils/apiError'
 import { packageKeys } from './packageKeys'
@@ -70,4 +79,62 @@ export function useReactivatePackage(
   >
 ) {
   return usePackageMutation(packagesService.reactivate, options)
+}
+
+export function useUploadPackageImages(
+  options?: Omit<
+    UseMutationOptions<
+      ApiResponse<UploadedPackageImage[]>,
+      Error,
+      UploadPackageImagesDto
+    >,
+    'mutationFn'
+  >
+) {
+  return usePackageMutation(packageImagesService.uploadImages, options)
+}
+
+export function useDeletePackageImage(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<string>, Error, DeletePackageImageDto>,
+    'mutationFn'
+  >
+) {
+  return usePackageMutation(packageImagesService.deleteImage, options)
+}
+
+export function useSetPrimaryPackageImage(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<string>, Error, SetPrimaryPackageImageDto>,
+    'mutationFn'
+  >
+) {
+  return usePackageMutation(packageImagesService.setPrimaryImage, options)
+}
+
+export function useCreatePackageFAQ(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<PackageFAQ>, Error, CreatePackageFAQDto>,
+    'mutationFn'
+  >
+) {
+  return usePackageMutation(packageFAQsService.create, options)
+}
+
+export function useUpdatePackageFAQ(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<PackageFAQ>, Error, UpdatePackageFAQDto>,
+    'mutationFn'
+  >
+) {
+  return usePackageMutation(packageFAQsService.update, options)
+}
+
+export function useDeletePackageFAQ(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<string>, Error, number>,
+    'mutationFn'
+  >
+) {
+  return usePackageMutation(packageFAQsService.remove, options)
 }
