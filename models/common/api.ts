@@ -20,8 +20,6 @@ export interface ProblemDetails {
 
 export interface LocalizedTextFields {
   en?: string
+  de?: string
   fr?: string
-  ru?: string
-  ro?: string
-  pl?: string
 }

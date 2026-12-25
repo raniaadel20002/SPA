@@ -8,16 +8,20 @@ import {
   usePackageReviewAverage,
   usePackageReviews,
 } from '@/features/reviews'
+import { getTranslations } from '@/shared/i18n'
 
 interface PackageReviewsSectionProps {
   packageId: number
+  local?: string
 }
 
 const PAGE_SIZE = 4
 
 export function PackageReviewsSection({
   packageId,
+  local = 'en',
 }: PackageReviewsSectionProps) {
+  const t = getTranslations(local)
   const { data: averageData } = usePackageReviewAverage(packageId)
   const { data: reviewsData, isLoading } = usePackageReviews({
     EntityId: packageId,
@@ -32,7 +36,7 @@ export function PackageReviewsSection({
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [rate, setRate] = useState(5)
+  const [rate, setRate] = useState(0)
   const [comment, setComment] = useState('')
 
   const reviews = useMemo(() => reviewsData?.data ?? [], [reviewsData?.data])
@@ -70,7 +74,13 @@ export function PackageReviewsSection({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!firstName.trim() || !lastName.trim() || !comment.trim()) {
-      toast.error('Please fill in your name and review comment.', {
+      toast.error(t.reviews.validationMissing, {
+        position: 'top-center',
+      })
+      return
+    }
+    if (rate < 1) {
+      toast.error(t.reviews.validationRating, {
         position: 'top-center',
       })
       return
@@ -88,14 +98,14 @@ export function PackageReviewsSection({
       },
       {
         onSuccess: () => {
-          toast.success('Thank you! Your review has been submitted.', {
+          toast.success(t.reviews.submittedSuccess, {
             position: 'top-center',
           })
           setFirstName('')
           setLastName('')
           setEmail('')
           setPhone('')
-          setRate(5)
+          setRate(0)
           setComment('')
           setShowForm(false)
         },
@@ -106,19 +116,19 @@ export function PackageReviewsSection({
   return (
     <section aria-labelledby="package-reviews-heading" className="mt-14">
       <p className="text-[11px] font-semibold tracking-[0.2em] text-[#267D32] uppercase">
-        GUEST REVIEWS
+        {t.reviews.eyebrow}
       </p>
       <h2
         id="package-reviews-heading"
         className="mt-1.5 font-serif text-[32px] leading-tight font-normal text-[#1A3419] sm:text-[38px]"
       >
-        What guests say about this package
+        {t.reviews.packageHeading}
       </h2>
 
       <div className="mt-5 flex flex-col gap-6 rounded-[20px] border border-[#1A3419]/10 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-6">
           <div className="text-center">
-            <p className="font-serif text-[44px] leading-none font-semibold text-[#1A3419]">
+            <p className="text-[44px] leading-none font-bold text-[#1A3419]">
               {totalReviews > 0 ? averageRate.toFixed(1) : '—'}
             </p>
             <div className="mt-1.5 flex items-center justify-center gap-0.5 text-[#38A832]">
@@ -133,7 +143,10 @@ export function PackageReviewsSection({
               ))}
             </div>
             <p className="mt-1 text-xs text-[#1A3419]/60">
-              {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
+              {totalReviews}{' '}
+              {totalReviews === 1
+                ? t.reviews.reviewSingular
+                : t.reviews.reviewsPlural}
             </p>
           </div>
 
@@ -158,9 +171,9 @@ export function PackageReviewsSection({
         <button
           type="button"
           onClick={() => setShowForm((prev) => !prev)}
-          className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[#1A3419]/20 bg-white px-5 text-xs font-semibold text-[#1A3419] transition-colors hover:border-[#267D32] hover:text-[#267D32]"
+          className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[#267D32] bg-white px-5 text-xs font-semibold text-[#267D32] transition-colors"
         >
-          {showForm ? 'Close form' : 'Write your review'}
+          {showForm ? t.reviews.closeForm : t.reviews.writeReview}
         </button>
       </div>
 
@@ -175,7 +188,7 @@ export function PackageReviewsSection({
               required
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
-              placeholder="First name *"
+              placeholder={t.reviews.firstNamePlaceholder}
               className="h-10 rounded-xl border border-[#1A3419]/15 px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
             />
             <input
@@ -183,38 +196,44 @@ export function PackageReviewsSection({
               required
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
-              placeholder="Last name *"
+              placeholder={t.reviews.lastNamePlaceholder}
               className="h-10 rounded-xl border border-[#1A3419]/15 px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
             />
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
+              placeholder={t.reviews.emailPlaceholder}
               className="h-10 rounded-xl border border-[#1A3419]/15 px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
             />
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="Phone / WhatsApp"
+              placeholder={t.reviews.phonePlaceholder}
               className="h-10 rounded-xl border border-[#1A3419]/15 px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-[#1A3419]">Rating:</span>
+            <span className="text-xs font-semibold text-[#1A3419]">
+              {t.reviews.ratingLabel}
+            </span>
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
                 type="button"
                 onClick={() => setRate(star)}
-                aria-label={`Rate ${star} stars`}
+                aria-label={`${t.reviews.rateStarsPrefix} ${star} ${t.reviews.rateStarsSuffix}`}
                 className="p-1 text-[#38A832]"
               >
                 <FiStar
                   size={18}
-                  className={star <= rate ? 'fill-current' : 'opacity-30'}
+                  className={
+                    star <= rate
+                      ? 'fill-current'
+                      : 'fill-none opacity-35'
+                  }
                 />
               </button>
             ))}
@@ -225,7 +244,7 @@ export function PackageReviewsSection({
             required
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Share your experience with this package *"
+            placeholder={t.reviews.commentPlaceholderPackage}
             className="w-full rounded-xl border border-[#1A3419]/15 px-3.5 py-2.5 text-sm focus:border-[#267D32] focus:outline-none"
           />
 
@@ -234,7 +253,9 @@ export function PackageReviewsSection({
             disabled={createReview.isPending}
             className="h-10 rounded-full bg-[#267D32] px-6 text-xs font-semibold text-white hover:bg-[#1A3419] disabled:opacity-60"
           >
-            {createReview.isPending ? 'Submitting...' : 'Submit Review'}
+            {createReview.isPending
+              ? t.reviews.submitting
+              : t.reviews.submitReview}
           </button>
         </form>
       )}
@@ -250,7 +271,7 @@ export function PackageReviewsSection({
         </div>
       ) : reviews.length === 0 ? (
         <div className="mt-5 rounded-[18px] border border-[#1A3419]/10 bg-white/75 p-6 text-center text-sm text-[#1A3419]/65">
-          No guest reviews have been published for this package yet.
+          {t.reviews.emptyPackage}
         </div>
       ) : (
         <>
@@ -300,7 +321,7 @@ export function PackageReviewsSection({
                 type="button"
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={page === 0}
-                aria-label="Previous reviews"
+                aria-label={t.reviews.previousPage}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#1A3419]/15 bg-white text-[#1A3419] disabled:opacity-40"
               >
                 <FiChevronLeft size={16} />
@@ -312,7 +333,7 @@ export function PackageReviewsSection({
                     key={idx}
                     type="button"
                     onClick={() => setPage(idx)}
-                    aria-label={`Reviews page ${idx + 1}`}
+                    aria-label={`${t.reviews.pagePrefix} ${idx + 1}`}
                     className={`h-2 rounded-full transition-all ${
                       idx === page ? 'w-5 bg-[#1A3419]' : 'w-2 bg-[#1A3419]/25'
                     }`}
@@ -324,7 +345,7 @@ export function PackageReviewsSection({
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                 disabled={page >= totalPages - 1}
-                aria-label="Next reviews"
+                aria-label={t.reviews.nextPage}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1A3419] text-white disabled:opacity-40"
               >
                 <FiChevronRight size={16} />

@@ -4,6 +4,7 @@ import { animate, motion, useMotionValue } from 'framer-motion'
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePackages } from '@/features/packages'
+import { getTranslations } from '@/shared/i18n'
 import { PackageCard } from './PackageCard'
 
 interface PackagesSectionProps {
@@ -11,6 +12,7 @@ interface PackagesSectionProps {
 }
 
 export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
+  const t = getTranslations(local)
   const { data, isLoading } = usePackages({ acceptLanguage: local })
   const packages = data?.data ?? []
 
@@ -95,7 +97,7 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
                 height={22}
                 className="h-[22px] w-[22px] shrink-0"
               />
-              <span>Our Packages</span>
+              <span>{t.packagesSection.badge}</span>
             </div>
             <span className="h-px w-12 bg-[#267D32] sm:w-28 lg:w-[180px]" />
           </div>
@@ -104,12 +106,11 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
             id="packages-heading"
             className="mt-4 font-serif text-[38px] leading-[1.1] font-bold text-[#1A3419] sm:text-[50px] lg:text-[56px]"
           >
-            Spa Packages &amp; Combos
+            {t.packagesSection.heading}
           </h2>
 
           <p className="mt-2.5 max-w-[750px]  text-[15px] leading-[1.55] text-[#1A3419] sm:text-[19px]">
-            Make it a whole afternoon — bundle a hammam, a massage and a beauty
-            program and save versus booking each one alone.
+            {t.packagesSection.subtitle}
           </p>
         </motion.div>
 
@@ -161,7 +162,7 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
         ) : (
           <div className="mx-5 mt-10 rounded-3xl border border-[#1A3419]/10 bg-[#F6F3EC] px-6 py-12 text-center sm:mx-8 lg:mx-16 xl:mx-[104px]">
             <p className="text-[15px] text-[#1A3419]/75">
-              No spa packages are currently available.
+              {t.packagesSection.empty}
             </p>
           </div>
         )}

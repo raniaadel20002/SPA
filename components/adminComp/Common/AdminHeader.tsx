@@ -13,13 +13,9 @@ interface AdminHeaderProps {
   onOpenSidebar: () => void
 }
 
-const LOCALES = ['en', 'fr', 'ru', 'ro', 'pl'] as const
-
 export function AdminHeader({
   title,
   subtitle,
-  locale,
-  onLocaleChange,
   onOpenSidebar,
 }: AdminHeaderProps) {
   const router = useRouter()

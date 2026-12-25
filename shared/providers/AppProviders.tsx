@@ -1,5 +1,6 @@
 'use client'
 
+import { MotionConfig } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { Toaster } from 'sonner'
 import { QueryProvider } from './QueryProvider'
@@ -10,9 +11,11 @@ interface AppProvidersProps {
 
 export function AppProviders({ children }: AppProvidersProps) {
   return (
-    <QueryProvider>
-      {children}
-      <Toaster richColors position="top-right" />
-    </QueryProvider>
+    <MotionConfig reducedMotion="user">
+      <QueryProvider>
+        {children}
+        <Toaster richColors position="top-right" />
+      </QueryProvider>
+    </MotionConfig>
   )
 }

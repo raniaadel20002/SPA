@@ -25,7 +25,10 @@ import { useGalleryImages } from '@/features/gallery'
 import { useHeroImages } from '@/features/hero-images'
 import { usePackages } from '@/features/packages'
 import { usePrograms } from '@/features/programs'
-import { useAdminPackageReviews } from '@/features/reviews'
+import {
+  useAdminPackageReviews,
+  useAdminProgramReviews,
+} from '@/features/reviews'
 import { useSettings } from '@/features/settings'
 
 export function DashboardOverview() {
@@ -50,6 +53,10 @@ export function DashboardOverview() {
   const bookingsQuery = useBookings({ PageNumber: 1, PageSize: 50 })
   const faqsQuery = useWebsiteFAQs({ acceptLanguage: locale })
   const packageReviewsQuery = useAdminPackageReviews({
+    PageNumber: 1,
+    PageSize: 50,
+  })
+  const programReviewsQuery = useAdminProgramReviews({
     PageNumber: 1,
     PageSize: 50,
   })
@@ -114,9 +121,12 @@ export function DashboardOverview() {
       icon: FiHelpCircle,
     },
     {
-      label: 'Package Reviews',
-      count: packageReviewsQuery.data?.data?.length,
-      isLoading: packageReviewsQuery.isLoading,
+      label: 'Reviews',
+      count:
+        (packageReviewsQuery.data?.data?.length ?? 0) +
+        (programReviewsQuery.data?.data?.length ?? 0),
+      isLoading:
+        packageReviewsQuery.isLoading || programReviewsQuery.isLoading,
       href: '/admin/reviews',
       icon: FiMessageSquare,
     },
@@ -187,9 +197,9 @@ export function DashboardOverview() {
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             {
-              name: 'Program & Project Reviews',
+              name: 'Project Reviews',
               detail:
-                'Package reviews are connected; program and overall project reviews APIs are still pending.',
+                'Package and program reviews are connected; overall project reviews API is still pending.',
             },
           ].map((item) => (
             <div

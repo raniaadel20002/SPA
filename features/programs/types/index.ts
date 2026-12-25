@@ -7,12 +7,16 @@ export type {
 
 export type {
   CreateProgramDto,
+  CreateProgramFAQDto,
   GetAllProgramsParams,
   GetProgramByIdParams,
   GetProgramByMarkerParams,
+  GetProgramFAQsParams,
   Program,
+  ProgramFAQ,
   ProgramImage,
   ProgramImageActionParams,
   UpdateProgramDto,
+  UpdateProgramFAQDto,
   UploadProgramImagesDto,
 } from '@/models/programs/program'

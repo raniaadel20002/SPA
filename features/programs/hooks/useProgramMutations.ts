@@ -6,15 +6,19 @@ import {
   type UseMutationOptions,
 } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { programFAQsService } from '@/features/programs/services/programFAQsService'
 import { programImagesService } from '@/features/programs/services/programImagesService'
 import { programsService } from '@/features/programs/services/programsService'
 import type {
   ApiResponse,
   CreateProgramDto,
+  CreateProgramFAQDto,
   Program,
+  ProgramFAQ,
   ProgramImage,
   ProgramImageActionParams,
   UpdateProgramDto,
+  UpdateProgramFAQDto,
   UploadProgramImagesDto,
 } from '@/features/programs/types'
 import { extractApiErrorMessage } from '@/shared/utils/apiError'
@@ -105,4 +109,31 @@ export function useSetPrimaryProgramImage(
   >
 ) {
   return useProgramMutation(programImagesService.setPrimary, options)
+}
+
+export function useCreateProgramFAQ(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<ProgramFAQ>, Error, CreateProgramFAQDto>,
+    'mutationFn'
+  >
+) {
+  return useProgramMutation(programFAQsService.create, options)
+}
+
+export function useUpdateProgramFAQ(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<ProgramFAQ>, Error, UpdateProgramFAQDto>,
+    'mutationFn'
+  >
+) {
+  return useProgramMutation(programFAQsService.update, options)
+}
+
+export function useDeleteProgramFAQ(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<string>, Error, number>,
+    'mutationFn'
+  >
+) {
+  return useProgramMutation(programFAQsService.remove, options)
 }

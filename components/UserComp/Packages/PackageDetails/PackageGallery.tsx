@@ -2,40 +2,57 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
-import type { PackageMediaImage } from '@/features/packages'
+import { FiImage } from 'react-icons/fi'
+import { getTranslations } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 
 interface PackageGalleryProps {
   packageName: string
   primaryImage?: string
-  images?: PackageMediaImage[]
+  images?: Array<{ imageUrl: string }>
+  local?: string
 }
-
-const DEFAULT_IMAGE = '/home/hero/default.png'
 
 export function PackageGallery({
   packageName,
   primaryImage,
   images = [],
+  local = 'en',
 }: PackageGalleryProps) {
+  const t = getTranslations(local)
+  const [failedUrls, setFailedUrls] = useState<Record<string, true>>({})
+
   const galleryUrls = (() => {
     const urls: string[] = []
     const primary = resolveMediaUrl(primaryImage)
-    if (primary) urls.push(primary)
+    if (primary && !failedUrls[primary]) urls.push(primary)
 
     for (const img of images) {
       const resolved = resolveMediaUrl(img.imageUrl)
-      if (resolved && !urls.includes(resolved)) {
+      if (resolved && !failedUrls[resolved] && !urls.includes(resolved)) {
         urls.push(resolved)
       }
     }
 
-    return urls.length > 0 ? urls : [DEFAULT_IMAGE]
+    return urls
   })()
 
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const mainSrc = galleryUrls[selectedIndex] ?? galleryUrls[0] ?? DEFAULT_IMAGE
+  const mainSrc = galleryUrls[selectedIndex] ?? galleryUrls[0]
   const thumbnails = galleryUrls.slice(0, 6)
+
+  const handleImageError = (url: string) => {
+    setFailedUrls((prev) => ({ ...prev, [url]: true }))
+  }
+
+  if (!mainSrc) {
+    return (
+      <div className="mt-7 flex h-[280px] w-full flex-col items-center justify-center gap-2.5 rounded-[22px] border border-[#1A3419]/10 bg-white/75 text-sm text-[#1A3419]/60 sm:h-[360px]">
+        <FiImage size={32} aria-hidden="true" />
+        <span>{t.media.noImage}</span>
+      </div>
+    )
+  }
 
   return (
     <div className="mt-7 grid grid-cols-1 gap-3.5 lg:grid-cols-12">
@@ -47,6 +64,7 @@ export function PackageGallery({
           preload
           unoptimized={/^https?:\/\//i.test(mainSrc)}
           sizes="(max-width: 1024px) 100vw, 58vw"
+          onError={() => handleImageError(mainSrc)}
           className="object-cover object-center"
         />
       </div>
@@ -73,6 +91,7 @@ export function PackageGallery({
                   fill
                   unoptimized={/^https?:\/\//i.test(src)}
                   sizes="(max-width: 1024px) 33vw, 18vw"
+                  onError={() => handleImageError(src)}
                   className="object-cover object-center"
                 />
               </button>

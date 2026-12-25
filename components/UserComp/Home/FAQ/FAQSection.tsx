@@ -6,12 +6,14 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { FiArrowRight, FiMinus, FiPlus } from 'react-icons/fi'
 import { useWebsiteFAQs } from '@/features/faqs'
+import { getTranslations } from '@/shared/i18n'
 
 interface FAQSectionProps {
   local?: string
 }
 
 export function FAQSection({ local = 'en' }: FAQSectionProps) {
+  const t = getTranslations(local)
   const { data, isLoading } = useWebsiteFAQs({
     PageNumber: 1,
     PageSize: 5,
@@ -46,7 +48,7 @@ export function FAQSection({ local = 'en' }: FAQSectionProps) {
             <div className="flex items-center gap-4">
               <span className="h-px w-8 bg-[#BDE64A]" />
               <span className="text-[11px] font-bold tracking-[0.28em] text-[#1A3419] uppercase">
-                F A Q
+                {t.faqSection.badge}
               </span>
               <span className="h-px w-8 bg-[#BDE64A]" />
             </div>
@@ -55,20 +57,19 @@ export function FAQSection({ local = 'en' }: FAQSectionProps) {
               id="faq-heading"
               className="mt-5 font-serif text-[38px] leading-[1.06] font-normal text-[#1A3419] sm:text-[48px] lg:text-[54px]"
             >
-              Questions Guests
-              <span className="block">Ask Before Booking</span>
+              {t.faqSection.headingLine1}
+              <span className="block">{t.faqSection.headingLine2}</span>
             </h2>
 
             <p className="mt-4 max-w-[360px] text-[14.5px] leading-[1.6] text-[#1A3419]/80 sm:text-[15.5px]">
-              Pickup, payment, hygiene, languages, kids. The short answers, so
-              you can book with a clear head.
+              {t.faqSection.subtitle}
             </p>
 
             <Link
               href={`/${local}/contact`}
               className="mt-6 inline-flex h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#1A3419] px-7 text-[14px] font-bold text-white transition-colors hover:bg-[#267D32]"
             >
-              <span>View All FAQs</span>
+              <span>{t.faqSection.cta}</span>
               <FiArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
             </Link>
           </motion.div>
@@ -147,7 +148,7 @@ export function FAQSection({ local = 'en' }: FAQSectionProps) {
             ) : (
               <div className="rounded-[14px] border border-[#1A3419]/15 bg-white/55 px-6 py-10 text-center">
                 <p className="text-[15px] text-[#1A3419]/75">
-                  No FAQs are currently available.
+                  {t.faqSection.empty}
                 </p>
               </div>
             )}

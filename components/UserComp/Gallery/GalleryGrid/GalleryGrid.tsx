@@ -11,7 +11,13 @@ import {
 } from 'react-icons/fi'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import { useGalleryImages, type GalleryImage } from '@/features/gallery'
+import { getTranslations } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
+import {
+  MOTION_VIEWPORT,
+  staggerContainerVariants,
+  staggerItemVariants,
+} from '@/shared/utils/motion'
 
 interface GalleryGridProps {
   local?: string
@@ -29,6 +35,7 @@ function getGridSpanClass(index: number): string {
 }
 
 export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
+  const t = getTranslations(local)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const { data, isLoading } = useGalleryImages()
 
@@ -69,7 +76,7 @@ export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
               width={320}
               height={196}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-0 hidden w-[210px] -translate-y-1/2 select-none lg:block xl:w-[270px]"
+              className="pointer-events-none absolute top-1/2 -left-26 hidden w-[210px] -translate-y-1/2 select-none lg:block xl:w-[360px]"
             />
 
             <Image
@@ -78,7 +85,7 @@ export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
               width={320}
               height={196}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-0 hidden w-[210px] -translate-y-1/2 select-none lg:block xl:w-[270px]"
+              className="pointer-events-none absolute top-1/2 -right-26 hidden w-[210px] -translate-y-1/2 select-none lg:block xl:w-[360px]"
             />
 
             <motion.div
@@ -87,24 +94,24 @@ export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
               transition={{ duration: 0.45, ease: 'easeOut' }}
               className="relative z-10 flex max-w-[520px] flex-col items-center"
             >
-              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#267D32] uppercase sm:text-[11.5px]">
-                LOTUS SPA · HURGHADA
+              <p className="text-[11px] font-bold tracking-[0.22em] text-[#267D32] uppercase sm:text-[13px]">
+                {t.galleryPage.eyebrow}
               </p>
 
               <h1
                 id="gallery-page-heading"
-                className="mt-2 font-serif text-[42px] leading-[1.08] font-normal text-[#1A3419] sm:text-[52px] lg:text-[60px]"
+                className="mt-2 font-serif text-[42px] leading-[1.08] font-medium text-[#1A3419] sm:text-[52px] lg:text-[84px]"
               >
-                Our Gallery
+                {t.galleryPage.heading}
               </h1>
 
-              <p className="mt-2 text-[14.5px] leading-[1.6] text-[#1A3419]/75 sm:text-[16px]">
-                A glimpse into your wellness journey
+              <p className="mt-2 text-[14.5px] leading-[1.6] text-[#1A3419]/75 sm:text-[26px]">
+                {t.galleryPage.subtitle}
               </p>
 
               <span
                 aria-hidden="true"
-                className="mt-4 block h-[2px] w-10 rounded-full bg-[#267D32]"
+                className="mt-4 block h-[2px] w-[46px] rounded-full bg-[#267D32]"
               />
             </motion.div>
           </div>
@@ -114,28 +121,37 @@ export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
               {[0, 1, 2, 3, 4].map((skeleton) => (
                 <div
                   key={skeleton}
-                  className={`h-[260px] animate-pulse rounded-[18px] bg-[#E5F2C5]/40 sm:h-[300px] lg:h-[340px] ${getGridSpanClass(skeleton)}`}
+                  className={`h-[260px] animate-pulse rounded-[15px] bg-[#E5F2C5]/40 sm:h-[300px] lg:h-[384px] ${getGridSpanClass(skeleton)}`}
                 />
               ))}
             </div>
           ) : images.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-10 lg:gap-5">
+            <motion.div
+              variants={staggerContainerVariants}
+              initial="hidden"
+              animate="visible"
+              viewport={MOTION_VIEWPORT}
+              className="relative left-1/2 mt-6 grid w-screen max-w-[97vw] -translate-x-1/2 grid-cols-1 gap-[10px] px-3 sm:grid-cols-2 sm:px-4 lg:grid-cols-10"
+            >
               {images.map((item, index) => {
                 const src = resolveMediaUrl(item.imageUrl)
                 if (!src) return null
                 const isRemote = /^https?:\/\//i.test(src)
 
                 return (
-                  <button
+                  <motion.button
                     key={item.id}
                     type="button"
+                    variants={staggerItemVariants}
+                    whileHover={{ y: -3 }}
+                    whileTap={{ scale: 0.99 }}
                     onClick={() => setSelectedIndex(index)}
-                    aria-label={`Open gallery image ${index + 1}`}
-                    className={`group relative h-[260px] w-full overflow-hidden rounded-[18px] bg-[#E5F2C5]/30 text-left shadow-[0_10px_24px_rgba(26,52,25,0.08)] transition-transform duration-300 hover:-translate-y-1 sm:h-[300px] lg:h-[345px] ${getGridSpanClass(index)}`}
+                    aria-label={`${t.galleryPage.openImagePrefix} ${index + 1}`}
+                    className={`group relative h-[260px] w-full overflow-hidden rounded-[15px] text-left sm:h-[300px] lg:h-[432px] ${getGridSpanClass(index)}`}
                   >
                     <Image
                       src={src}
-                      alt={`Lotus Spa Hurghada gallery photo ${index + 1}`}
+                      alt={`${t.galleryPage.imageAltPrefix} ${index + 1}`}
                       fill
                       unoptimized={isRemote}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
@@ -148,14 +164,14 @@ export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
                     <span className="absolute right-3.5 bottom-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#1A3419] opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100">
                       <FiMaximize2 size={15} aria-hidden="true" />
                     </span>
-                  </button>
+                  </motion.button>
                 )
               })}
-            </div>
+            </motion.div>
           ) : (
             <div className="mt-6 rounded-3xl border border-[#1A3419]/10 bg-[#F6F3EC] px-6 py-12 text-center">
               <p className="text-[15px] text-[#1A3419]/75">
-                No gallery photos are currently available.
+                {t.galleryPage.empty}
               </p>
             </div>
           )}
@@ -177,7 +193,7 @@ export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
             >
               <button
                 type="button"
-                aria-label="Close image preview"
+                aria-label={t.galleryPage.closeAria}
                 onClick={() => setSelectedIndex(null)}
                 className="absolute -top-12 right-0 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
               >
@@ -187,7 +203,7 @@ export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl bg-black/40 shadow-2xl">
                 <Image
                   src={activeUrl}
-                  alt="Lotus Spa Hurghada gallery preview"
+                  alt={t.galleryPage.lightboxLabel}
                   fill
                   unoptimized={/^https?:\/\//i.test(activeUrl)}
                   sizes="(max-width: 1024px) 100vw, 896px"
@@ -199,7 +215,7 @@ export function GalleryGrid({ local = 'en' }: GalleryGridProps) {
                 <div className="mt-4 flex items-center justify-between text-white">
                   <button
                     type="button"
-                    aria-label="Previous image"
+                    aria-label={t.galleryPage.prevAria}
                     onClick={handlePrev}
                     className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 transition-colors hover:bg-white/25"
                   >

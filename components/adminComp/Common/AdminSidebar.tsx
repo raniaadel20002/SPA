@@ -33,7 +33,7 @@ const ACTIVE_NAV_ITEMS = [
   { label: 'Gallery', href: '/admin/gallery', icon: FiImage },
   { label: 'Blogs', href: '/admin/blogs', icon: FiBookOpen },
   { label: 'Website FAQs', href: '/admin/faqs', icon: FiHelpCircle },
-  { label: 'Package Reviews', href: '/admin/reviews', icon: FiMessageSquare },
+  { label: 'Reviews', href: '/admin/reviews', icon: FiMessageSquare },
   { label: 'Settings', href: '/admin/settings', icon: FiSettings },
   { label: 'Admins', href: '/admin/admins', icon: FiShield },
 ] as const
@@ -83,7 +83,7 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           <p className="px-3 text-[10px] font-semibold tracking-[0.2em] text-[#BDE64A]/80 uppercase">
             Management
           </p>

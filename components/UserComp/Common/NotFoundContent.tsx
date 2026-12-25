@@ -5,12 +5,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowRight } from 'react-icons/fi'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
+import { getTranslations } from '@/shared/i18n'
 
 interface NotFoundContentProps {
   local?: string
 }
 
 export function NotFoundContent({ local = 'en' }: NotFoundContentProps) {
+  const t = getTranslations(local)
   return (
     <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#F8F8EF]">
       <Image
@@ -39,27 +41,25 @@ export function NotFoundContent({ local = 'en' }: NotFoundContentProps) {
               height={18}
               className="h-[18px] w-[18px] shrink-0"
             />
-            <span>404 · Page Not Found</span>
+            <span>{t.notFound.badge}</span>
           </div>
 
           <h1 className="mt-6 font-serif text-[46px] leading-[1.03] font-medium tracking-[-0.01em] text-[#1A3419] sm:text-[64px] lg:text-[74px]">
-            Lost Your Way
+            {t.notFound.headingLine1}
             <span className="block font-normal text-[#267D32] italic">
-              in Tranquility
+              {t.notFound.headingAccent}
             </span>
           </h1>
 
           <p className="mt-5 max-w-[460px] text-[15.5px] leading-[1.65] text-[#1A3419]/80 sm:text-[17px]">
-            The page you are looking for could not be found or may have been
-            moved. Return to the homepage to explore our spa programs and
-            packages.
+            {t.notFound.description}
           </p>
 
           <Link
             href={`/${local}`}
             className="mt-8 inline-flex h-[54px] items-center justify-center gap-3 rounded-full bg-[#267D32] px-8 text-[15px] font-medium text-white shadow-[0_10px_24px_rgba(38,125,50,0.22)] transition-colors hover:bg-[#1A3419]"
           >
-            <span>Return to Homepage</span>
+            <span>{t.notFound.returnHome}</span>
             <FiArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </motion.div>

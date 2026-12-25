@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useState, type ChangeEvent } from 'react'
-import { FiStar, FiTrash2 } from 'react-icons/fi'
+import { FiImage, FiStar, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminDrawer } from '@/components/adminComp/Common/AdminDrawer'
 import {
@@ -96,22 +96,25 @@ export function PackageImages({
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {images.map((img) => {
-              const src =
-                resolveMediaUrl(img.imageUrl) ?? '/home/hero/default.png'
+              const src = resolveMediaUrl(img.imageUrl)
               return (
                 <div
                   key={img.id}
                   className="overflow-hidden rounded-xl border border-[#1A3419]/10 bg-white"
                 >
-                  <div className="relative h-32 w-full">
-                    <Image
-                      src={src}
-                      alt={pkg.name}
-                      fill
-                      unoptimized={/^https?:\/\//i.test(src)}
-                      sizes="240px"
-                      className="object-cover"
-                    />
+                  <div className="relative flex h-32 w-full items-center justify-center bg-[#E5F2C5]/30 text-[#1A3419]/45">
+                    {src ? (
+                      <Image
+                        src={src}
+                        alt={pkg.name}
+                        fill
+                        unoptimized={/^https?:\/\//i.test(src)}
+                        sizes="240px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <FiImage size={24} aria-hidden="true" />
+                    )}
                   </div>
                   <div className="flex items-center justify-between p-2">
                     <button

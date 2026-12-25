@@ -4,94 +4,85 @@ import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { FiArrowRight } from 'react-icons/fi'
+import { FiArrowRight, FiImage } from 'react-icons/fi'
 import { useGalleryImages } from '@/features/gallery'
+import { getTranslations } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 
 interface GallerySectionProps {
   local?: string
 }
 
-const FALLBACK_GALLERY_IMAGES = [
-  {
-    src: '/home/gallery/1f0e4db0654646e59f553d28a25880f6ce2b917b.png',
-    alt: 'Indoor spa pool and sun loungers',
-  },
-  {
-    src: '/home/gallery/42566846d8771166f7c55c5e5a64f0c37321fa23.png',
-    alt: 'Spa towels, plumeria flower, and candle',
-  },
-  {
-    src: '/home/gallery/4b1daa14ac88ca29bd3a06b972b7e3130342bf01.png',
-    alt: 'Warm wooden sauna room',
-  },
-  {
-    src: '/home/gallery/84c77e3bfecf1b6247e197513e529332e8eaf60b.png',
-    alt: 'Botanical vase, candles, and hot stones',
-  },
-  {
-    src: '/home/gallery/e57758d298f68948c1958aeb4bde2f71fbbc4d2a.png',
-    alt: 'Relaxing spa shoulder massage',
-  },
-] as const
-
 interface GalleryPhotoTileProps {
   src: string
   alt: string
-  fallbackSrc: string
   sizes: string
   className?: string
   href: string
+  noImageLabel: string
 }
 
 function GalleryPhotoTile({
   src,
   alt,
-  fallbackSrc,
   sizes,
   className = '',
   href,
+  noImageLabel,
 }: GalleryPhotoTileProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  const effectiveSrc = failedSrc === src ? fallbackSrc : src
-  const isRemote = /^https?:\/\//i.test(effectiveSrc)
+  const isRemote = /^https?:\/\//i.test(src)
 
   return (
     <Link
       href={href}
       className={`group relative block overflow-hidden rounded-[22px] bg-[#E5F2C5]/30 shadow-[0_12px_28px_rgba(26,52,25,0.08)] ${className}`}
     >
-      <Image
-        src={effectiveSrc}
-        alt={alt}
-        fill
-        unoptimized={isRemote}
-        sizes={sizes}
-        onError={() => setFailedSrc(src)}
-        className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-      />
+      {failedSrc === src ? (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-white/80 text-[#1A3419]/50">
+          <FiImage size={26} aria-hidden="true" />
+          <span className="text-xs font-medium">{noImageLabel}</span>
+        </div>
+      ) : (
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          unoptimized={isRemote}
+          sizes={sizes}
+          onError={() => setFailedSrc(src)}
+          className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      )}
     </Link>
   )
 }
 
 export function GallerySection({ local = 'en' }: GallerySectionProps) {
-  const { data } = useGalleryImages()
+  const t = getTranslations(local)
+  const { data, isLoading } = useGalleryImages()
 
-  const gallerySlots = useMemo(() => {
+  const galleryPhotos = useMemo(() => {
     const items = data?.data ?? []
     const ordered = [...items].sort(
       (a, b) => Number(b.isFeatured) - Number(a.isFeatured)
     )
 
-    return FALLBACK_GALLERY_IMAGES.map((fallback, index) => {
-      const remoteUrl = resolveMediaUrl(ordered[index]?.imageUrl)
-      return {
-        src: remoteUrl ?? fallback.src,
-        fallbackSrc: fallback.src,
-        alt: fallback.alt,
-      }
-    })
-  }, [data])
+    return ordered
+      .map((item, index) => {
+        const src = resolveMediaUrl(item.imageUrl)
+        if (!src) return null
+        return {
+          id: item.id,
+          src,
+          alt:
+            t.gallerySection.tileAlts[index] ??
+            `${t.galleryPage.imageAltPrefix} ${index + 1}`,
+        }
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
+      .slice(0, 5)
+  }, [data, t.galleryPage.imageAltPrefix, t.gallerySection.tileAlts])
 
   const galleryHref = `/${local}/gallery`
 
@@ -120,7 +111,7 @@ export function GallerySection({ local = 'en' }: GallerySectionProps) {
           <div className="flex items-center justify-center gap-4 sm:gap-6">
             <span className="h-px w-12 bg-[#267D32]/35 sm:w-20" />
             <div className="inline-flex h-[38px] items-center rounded-full bg-[#E5F2C5] px-6 text-[11.5px] font-semibold tracking-[0.16em] text-[#1A3419] uppercase">
-              OUR GALLERY
+              {t.gallerySection.badge}
             </div>
             <span className="h-px w-12 bg-[#267D32]/35 sm:w-20" />
           </div>
@@ -129,69 +120,102 @@ export function GallerySection({ local = 'en' }: GallerySectionProps) {
             id="gallery-heading"
             className="mt-4 font-serif text-[38px] leading-[1.08] font-normal text-[#1A3419] sm:text-[50px] lg:text-[56px]"
           >
-            A World of{' '}
-            <span className="text-[#267D32] italic">Relaxation</span>
+            {t.gallerySection.headingBefore}{' '}
+            <span className="text-[#267D32] italic">
+              {t.gallerySection.headingAccent}
+            </span>
           </h2>
 
           <p className="mt-3 text-[14.5px] leading-[1.6] text-[#1A3419]/80 sm:text-[16px]">
-            Step inside our spa and experience a journey of tranquility.
+            {t.gallerySection.subtitle}
           </p>
 
           <Link
             href={galleryHref}
             className="mt-5 inline-flex h-[50px] items-center justify-center gap-2.5 rounded-full bg-[#1A3419] px-7 text-[14.5px] font-medium text-white shadow-[0_8px_20px_rgba(26,52,25,0.18)] transition-colors hover:bg-[#267D32]"
           >
-            <span>Explore More Photos</span>
+            <span>{t.gallerySection.cta}</span>
             <FiArrowRight size={17} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </motion.div>
 
-        <div className="mt-9 grid grid-cols-1 gap-4 lg:mt-10 lg:h-[558px] lg:grid-cols-12">
-          <GalleryPhotoTile
-            src={gallerySlots[0].src}
-            fallbackSrc={gallerySlots[0].fallbackSrc}
-            alt={gallerySlots[0].alt}
-            href={galleryHref}
-            sizes="(max-width: 1024px) 100vw, 28vw"
-            className="h-[340px] lg:col-span-3 lg:h-full"
-          />
+        {isLoading ? (
+          <div className="mt-9 grid grid-cols-1 gap-4 lg:mt-10 lg:h-[558px] lg:grid-cols-12">
+            <div className="h-[340px] animate-pulse rounded-[22px] bg-[#E5F2C5]/50 lg:col-span-3 lg:h-full" />
+            <div className="grid grid-cols-2 gap-4 lg:col-span-6 lg:grid-rows-2">
+              <div className="col-span-2 h-[220px] animate-pulse rounded-[22px] bg-[#E5F2C5]/50 sm:h-[260px] lg:h-full" />
+              <div className="h-[180px] animate-pulse rounded-[22px] bg-[#E5F2C5]/50 sm:h-[220px] lg:h-full" />
+              <div className="h-[180px] animate-pulse rounded-[22px] bg-[#E5F2C5]/50 sm:h-[220px] lg:h-full" />
+            </div>
+            <div className="h-[340px] animate-pulse rounded-[22px] bg-[#E5F2C5]/50 lg:col-span-3 lg:h-full" />
+          </div>
+        ) : galleryPhotos.length === 0 ? (
+          <div className="mt-9 flex flex-col items-center justify-center gap-2.5 rounded-[22px] border border-[#1A3419]/10 bg-white/80 p-10 text-center text-sm text-[#1A3419]/65 lg:mt-10">
+            <FiImage size={28} aria-hidden="true" />
+            <span>{t.galleryPage.empty}</span>
+          </div>
+        ) : galleryPhotos.length >= 5 ? (
+          <div className="mt-9 grid grid-cols-1 gap-4 lg:mt-10 lg:h-[558px] lg:grid-cols-12">
+            <GalleryPhotoTile
+              src={galleryPhotos[0].src}
+              alt={galleryPhotos[0].alt}
+              href={galleryHref}
+              noImageLabel={t.media.noImage}
+              sizes="(max-width: 1024px) 100vw, 28vw"
+              className="h-[340px] lg:col-span-3 lg:h-full"
+            />
 
-          <div className="grid grid-cols-2 gap-4 lg:col-span-6 lg:grid-rows-2">
+            <div className="grid grid-cols-2 gap-4 lg:col-span-6 lg:grid-rows-2">
+              <GalleryPhotoTile
+                src={galleryPhotos[1].src}
+                alt={galleryPhotos[1].alt}
+                href={galleryHref}
+                noImageLabel={t.media.noImage}
+                sizes="(max-width: 1024px) 100vw, 45vw"
+                className="col-span-2 h-[220px] sm:h-[260px] lg:h-full"
+              />
+              <GalleryPhotoTile
+                src={galleryPhotos[2].src}
+                alt={galleryPhotos[2].alt}
+                href={galleryHref}
+                noImageLabel={t.media.noImage}
+                sizes="(max-width: 1024px) 50vw, 22vw"
+                className="h-[180px] sm:h-[220px] lg:h-full"
+              />
+              <GalleryPhotoTile
+                src={galleryPhotos[3].src}
+                alt={galleryPhotos[3].alt}
+                href={galleryHref}
+                noImageLabel={t.media.noImage}
+                sizes="(max-width: 1024px) 50vw, 22vw"
+                className="h-[180px] sm:h-[220px] lg:h-full"
+              />
+            </div>
+
             <GalleryPhotoTile
-              src={gallerySlots[1].src}
-              fallbackSrc={gallerySlots[1].fallbackSrc}
-              alt={gallerySlots[1].alt}
+              src={galleryPhotos[4].src}
+              alt={galleryPhotos[4].alt}
               href={galleryHref}
-              sizes="(max-width: 1024px) 100vw, 45vw"
-              className="col-span-2 h-[220px] sm:h-[260px] lg:h-full"
-            />
-            <GalleryPhotoTile
-              src={gallerySlots[2].src}
-              fallbackSrc={gallerySlots[2].fallbackSrc}
-              alt={gallerySlots[2].alt}
-              href={galleryHref}
-              sizes="(max-width: 1024px) 50vw, 22vw"
-              className="h-[180px] sm:h-[220px] lg:h-full"
-            />
-            <GalleryPhotoTile
-              src={gallerySlots[3].src}
-              fallbackSrc={gallerySlots[3].fallbackSrc}
-              alt={gallerySlots[3].alt}
-              href={galleryHref}
-              sizes="(max-width: 1024px) 50vw, 22vw"
-              className="h-[180px] sm:h-[220px] lg:h-full"
+              noImageLabel={t.media.noImage}
+              sizes="(max-width: 1024px) 100vw, 28vw"
+              className="h-[340px] lg:col-span-3 lg:h-full"
             />
           </div>
-
-          <GalleryPhotoTile
-            src={gallerySlots[4].src}
-            fallbackSrc={gallerySlots[4].fallbackSrc}
-            alt={gallerySlots[4].alt}
-            href={galleryHref}
-            sizes="(max-width: 1024px) 100vw, 28vw"
-            className="h-[340px] lg:col-span-3 lg:h-full"
-          />
-        </div>
+        ) : (
+          <div className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4">
+            {galleryPhotos.map((photo) => (
+              <GalleryPhotoTile
+                key={photo.id}
+                src={photo.src}
+                alt={photo.alt}
+                href={galleryHref}
+                noImageLabel={t.media.noImage}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className="h-[260px] sm:h-[300px]"
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

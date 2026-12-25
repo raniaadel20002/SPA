@@ -8,7 +8,6 @@ export default async function PackageDetailsPage({
   params,
 }: PackageDetailsPageProps) {
   const { local, slug } = await params
-  const packageId = Number(slug)
 
-  return <PackageDetailsContent packageId={packageId} local={local} />
+  return <PackageDetailsContent slug={slug} local={local} />
 }

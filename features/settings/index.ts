@@ -10,6 +10,9 @@ export {
   useDeleteSetting,
   useUpdateSetting,
 } from './hooks/useSettingMutations'
-export { useWebsiteSettings } from './hooks/useWebsiteSettings'
+export {
+  isHiddenSettingValue,
+  useWebsiteSettings,
+} from './hooks/useWebsiteSettings'
 export { settingsService } from './services/settingsService'
 export type * from './types'

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { FloatingWhatsAppButton } from '@/components/UserComp/Common/FloatingWhatsAppButton'
 import { Footer } from '@/components/UserComp/Common/Footer'
 
 interface LocaleLayoutProps {
@@ -16,6 +17,7 @@ export default async function LocaleLayout({
     <div className="flex min-h-screen flex-col">
       <div className="flex-1">{children}</div>
       <Footer local={local} />
+      <FloatingWhatsAppButton />
     </div>
   )
 }

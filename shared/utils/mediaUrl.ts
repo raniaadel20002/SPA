@@ -7,7 +7,12 @@ import apiClient from '@/clientApi/apiConfig'
 export function resolveMediaUrl(rawUrl?: string | null): string | null {
   const trimmed = rawUrl?.trim()
   if (!trimmed) return null
-  if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
+  if (
+    /^(https?:)?\/\//i.test(trimmed) ||
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('/icons/') ||
+    trimmed.startsWith('/home/')
+  ) {
     return trimmed
   }
   const baseUrl = apiClient.defaults.baseURL

@@ -5,6 +5,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { usePrograms } from '@/features/programs'
+import { getTranslations } from '@/shared/i18n'
+import {
+  MOTION_VIEWPORT,
+  staggerContainerVariants,
+  staggerItemVariants,
+} from '@/shared/utils/motion'
 import { ProgramCard } from './ProgramCard'
 
 interface ProgramsSectionProps {
@@ -12,6 +18,7 @@ interface ProgramsSectionProps {
 }
 
 export function ProgramsSection({ local = 'en' }: ProgramsSectionProps) {
+  const t = getTranslations(local)
   const { data, isLoading } = usePrograms({
     PageNumber: 1,
     PageSize: 6,
@@ -35,15 +42,17 @@ export function ProgramsSection({ local = 'en' }: ProgramsSectionProps) {
           className="mx-auto flex max-w-[680px] flex-col items-center text-center"
         >
           <p className="text-[11.5px] font-bold tracking-[0.24em] text-[#BDE64A] uppercase sm:text-[12.5px]">
-            GUEST FAVOURITES
+            {t.programsSection.eyebrow}
           </p>
 
           <h2
             id="programs-heading"
             className="mt-2.5 font-serif text-[38px] leading-[1.08] font-normal text-white sm:text-[50px] lg:text-[56px]"
           >
-            Most loved in{' '}
-            <span className="text-[#BDE64A] italic">Hurghada</span>
+            {t.programsSection.headingBefore}{' '}
+            <span className="text-[#BDE64A] italic">
+              {t.programsSection.headingAccent}
+            </span>
           </h2>
 
           <div className="mt-3.5 flex items-center justify-center gap-3.5">
@@ -59,17 +68,16 @@ export function ProgramsSection({ local = 'en' }: ProgramsSectionProps) {
           </div>
 
           <p className="mt-3.5 max-w-[560px] text-[14.5px] leading-[1.6] text-white/85 sm:text-[15.5px]">
-            The Programs guests book again on their last day. Prices per person,
-            pickup included.
+            {t.programsSection.subtitle}
           </p>
         </motion.div>
 
-        <div className="mt-8 flex justify-end mr-10 sm:mt-6">
+        <div className="mt-8 flex justify-end sm:mr-10 sm:mt-6">
           <Link
             href={`/${local}/programs`}
             className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-white transition-colors hover:text-[#BDE64A]"
           >
-            <span>View all programs</span>
+            <span>{t.programsSection.viewAll}</span>
             <FiArrowUpRight size={17} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>
@@ -84,20 +92,27 @@ export function ProgramsSection({ local = 'en' }: ProgramsSectionProps) {
             ))}
           </div>
         ) : programs.length > 0 ? (
-          <div className="mt-5 grid grid-cols-1 gap-x-0 gap-y-[26px] md:grid-cols-2 lg:grid-cols-3">
+          <motion.div
+            variants={staggerContainerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={MOTION_VIEWPORT}
+            className="mt-5 grid grid-cols-1 gap-x-0 gap-y-[26px] md:grid-cols-2 lg:grid-cols-3"
+          >
             {programs.map((program, index) => (
-              <ProgramCard
-                key={program.id}
-                program={program}
-                local={local}
-                fallbackImageIndex={index}
-              />
+              <motion.div key={program.id} variants={staggerItemVariants}>
+                <ProgramCard
+                  program={program}
+                  local={local}
+                  fallbackImageIndex={index}
+                />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         ) : (
           <div className="mt-6 rounded-3xl border border-white/15 bg-white/5 px-6 py-12 text-center">
             <p className="text-[15px] text-white/80">
-              No spa programs are currently available.
+              {t.programsSection.empty}
             </p>
           </div>
         )}

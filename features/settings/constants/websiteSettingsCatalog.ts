@@ -32,6 +32,14 @@ export const WEBSITE_SETTINGS_CATALOG: ReadonlyArray<WebsiteSettingDefinition> =
       description: 'Used for the WhatsApp card and wa.me booking link.',
     },
     {
+      key: 'floating_whatsapp',
+      label: 'Floating WhatsApp Number',
+      group: 'Contact & WhatsApp',
+      defaultValue: '+20 123 4567 890',
+      description:
+        'Phone number for the floating WhatsApp button on the website.',
+    },
+    {
       key: 'whatsapp_hours_note',
       label: 'WhatsApp Availability Note',
       group: 'Contact & WhatsApp',

@@ -1,7 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { FiEdit2, FiImage, FiPlus, FiPower } from 'react-icons/fi'
+import {
+  FiEdit2,
+  FiHelpCircle,
+  FiImage,
+  FiPlus,
+  FiPower,
+} from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import {
@@ -10,6 +16,7 @@ import {
   useReactivateProgram,
   type Program,
 } from '@/features/programs'
+import { ProgramFAQs } from '../ProgramFAQs/ProgramFAQs'
 import { ProgramForm } from '../ProgramForm/ProgramForm'
 import { ProgramImages } from '../ProgramImages/ProgramImages'
 
@@ -24,6 +31,7 @@ export function ProgramsTable() {
 
   const [formOpen, setFormOpen] = useState(false)
   const [imagesOpen, setImagesOpen] = useState(false)
+  const [faqsOpen, setFaqsOpen] = useState(false)
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null)
 
   const programs = data?.data ?? []
@@ -122,6 +130,17 @@ export function ProgramsTable() {
                           type="button"
                           onClick={() => {
                             setSelectedProgram(program)
+                            setFaqsOpen(true)
+                          }}
+                          aria-label={`FAQs for ${program.name}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                        >
+                          <FiHelpCircle size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedProgram(program)
                             setFormOpen(true)
                           }}
                           aria-label={`Edit ${program.name}`}
@@ -164,6 +183,16 @@ export function ProgramsTable() {
           program={selectedProgram}
           locale={locale}
           onClose={() => setImagesOpen(false)}
+        />
+      )}
+
+      {faqsOpen && selectedProgram && (
+        <ProgramFAQs
+          key={`faq-${selectedProgram.id}`}
+          open={faqsOpen}
+          program={selectedProgram}
+          locale={locale}
+          onClose={() => setFaqsOpen(false)}
         />
       )}
     </AdminShell>

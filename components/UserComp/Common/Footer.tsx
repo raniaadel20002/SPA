@@ -1,5 +1,6 @@
 'use client'
 
+import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
@@ -9,27 +10,12 @@ import {
   FaYoutube,
 } from 'react-icons/fa'
 import { useWebsiteSettings } from '@/features/settings'
+import { getTranslations } from '@/shared/i18n'
+import { fadeUpVariants, MOTION_VIEWPORT } from '@/shared/utils/motion'
 
 interface FooterProps {
   local?: string
 }
-
-const EXPERIENCE_LINKS = [
-  'Relax Massage',
-  'Skin Care',
-  'Body Care',
-  'Wellness Ritual',
-  'Hair Salon',
-  'Turkish Hammam',
-] as const
-
-const SPA_LINKS = [
-  { label: 'Home', segment: '' },
-  { label: 'All Services', segment: '/programs' },
-  { label: 'Photo Gallery', segment: '/gallery' },
-  { label: 'Blogs', segment: '/blogs' },
-  { label: 'FAQs', segment: '/contact' },
-] as const
 
 const SOCIAL_LINKS = [
   { label: 'Instagram', href: 'https://instagram.com', icon: FaInstagram },
@@ -39,48 +25,54 @@ const SOCIAL_LINKS = [
 ] as const
 
 export function Footer({ local = 'en' }: FooterProps) {
-  const { getSetting } = useWebsiteSettings()
+  const t = getTranslations(local)
+  const { getVisibleSetting } = useWebsiteSettings()
   const buildHref = (segment: string) => `/${local}${segment}`
 
-  const tagline = getSetting(
-    'site_tagline',
-    'An oasis of authentic hammam rituals, soothing massage and holistic beauty on the Red Sea coast.'
-  )
-  const location = getSetting('footer_location', 'Hurghada, Red Sea, Egypt')
-  const email = getSetting('footer_email', 'hello@wellness-hurghada.com')
-  const phone = getSetting('contact_phone', '+20 123 456 7890')
-  const dailyHours = getSetting('footer_hours', 'Open daily: 09:00 – 22:00')
-  const pickupNote = getSetting(
-    'footer_pickup_note',
-    'Free hotel pickup included'
-  )
-  const copyright = getSetting(
-    'footer_copyright',
-    '© 2026 Wellness & Beauty Hurghada. All rights reserved.'
-  )
+  const spaLinks = [
+    { label: t.footer.spaLinks.home, segment: '' },
+    { label: t.footer.spaLinks.allServices, segment: '/programs' },
+    { label: t.footer.spaLinks.photoGallery, segment: '/gallery' },
+    { label: t.footer.spaLinks.blogs, segment: '/blogs' }
+  ] as const
+
+  const tagline = getVisibleSetting('site_tagline', t.footer.tagline)
+  const location = getVisibleSetting('footer_location', t.footer.location)
+  const email = getVisibleSetting('footer_email', 'hello@wellness-hurghada.com')
+  const phone = getVisibleSetting('contact_phone', '+20 123 456 7890')
+  const dailyHours = getVisibleSetting('footer_hours', t.footer.dailyHours)
+  const pickupNote = getVisibleSetting('footer_pickup_note', t.footer.pickupIncluded)
+  const copyright = getVisibleSetting('footer_copyright', t.footer.copyright)
 
   const socialLinks = [
     {
       label: 'Instagram',
-      href: getSetting('social_instagram', SOCIAL_LINKS[0].href),
+      href: getVisibleSetting('social_instagram', SOCIAL_LINKS[0].href),
       icon: FaInstagram,
     },
     {
       label: 'Facebook',
-      href: getSetting('social_facebook', SOCIAL_LINKS[1].href),
+      href: getVisibleSetting('social_facebook', SOCIAL_LINKS[1].href),
       icon: FaFacebookF,
     },
     {
       label: 'WhatsApp',
-      href: getSetting('social_whatsapp', SOCIAL_LINKS[2].href),
+      href: getVisibleSetting('social_whatsapp', SOCIAL_LINKS[2].href),
       icon: FaWhatsapp,
     },
     {
       label: 'YouTube',
-      href: getSetting('social_youtube', SOCIAL_LINKS[3].href),
+      href: getVisibleSetting('social_youtube', SOCIAL_LINKS[3].href),
       icon: FaYoutube,
     },
-  ]
+  ].filter(
+    (item): item is { label: string; href: string; icon: typeof FaInstagram } =>
+      Boolean(item.href)
+  )
+
+  const hasVisitBookingItems = Boolean(
+    location || email || phone || dailyHours || pickupNote
+  )
 
   return (
     <footer className="relative w-full overflow-hidden bg-[#1A3419] text-white">
@@ -111,7 +103,13 @@ export function Footer({ local = 'en' }: FooterProps) {
         className="pointer-events-none relative z-10 -mt-px block h-auto w-full select-none"
       />
 
-      <div className="relative z-20 mx-auto max-w-[1640px] px-5 pt-10 pb-8 sm:px-8 lg:px-16 lg:pt-14 xl:px-[104px]">
+      <motion.div
+        variants={fadeUpVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={MOTION_VIEWPORT}
+        className="relative z-20 mx-auto max-w-[1640px] px-5 pt-10 pb-8 sm:px-8 lg:px-16 lg:pt-14 xl:px-[104px]"
+      >
         <div className="max-w-[390px]">
           <Link
             href={buildHref('')}
@@ -127,37 +125,21 @@ export function Footer({ local = 'en' }: FooterProps) {
             />
           </Link>
 
-          <p className="mt-4 text-[16px] leading-[1.6] text-white sm:text-[16px]">
-            {tagline}
-          </p>
+          {tagline && (
+            <p className="mt-4 text-[16px] leading-[1.6] text-white sm:text-[16px]">
+              {tagline}
+            </p>
+          )}
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-4">
             <h3 className="font-serif text-[23px] leading-none font-bold text-[#BDE64A]">
-              Experiences
+              {t.footer.theSpaHeading}
             </h3>
             <ul className="mt-4 space-y-2.5 text-[13.5px] text-white">
-              {EXPERIENCE_LINKS.map((item) => (
-                <li key={item}>
-                  <Link
-                    href={buildHref('/programs')}
-                    className="transition-colors hover:text-[#BDE64A]"
-                  >
-                    {item}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-3">
-            <h3 className="font-serif text-[23px] leading-none font-bold text-[#BDE64A]">
-              The Spa
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-[13.5px] text-white">
-              {SPA_LINKS.map((item) => (
-                <li key={item.label}>
+              {spaLinks.map((item) => (
+                <li key={item.segment || 'home'}>
                   <Link
                     href={buildHref(item.segment)}
                     className="transition-colors hover:text-[#BDE64A]"
@@ -169,55 +151,63 @@ export function Footer({ local = 'en' }: FooterProps) {
             </ul>
           </div>
 
-          <div className="lg:col-span-3">
-            <h3 className="font-serif text-[23px] leading-none font-bold text-[#BDE64A]">
-              Visit &amp; Booking
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-[13.5px] text-white">
-              <li>{location}</li>
-              <li>
-                <a
-                  href={`mailto:${email}`}
-                  className="transition-colors hover:text-[#BDE64A]"
-                >
-                  {email}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`tel:${phone.replace(/\s+/g, '')}`}
-                  className="transition-colors hover:text-[#BDE64A]"
-                >
-                  {phone}
-                </a>
-              </li>
-              <li>{dailyHours}</li>
-              <li>{pickupNote}</li>
-            </ul>
-          </div>
+          {hasVisitBookingItems && (
+            <div className="lg:col-span-4">
+              <h3 className="font-serif text-[23px] leading-none font-bold text-[#BDE64A]">
+                {t.footer.visitBookingHeading}
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] text-white">
+                {location && <li>{location}</li>}
+                {email && (
+                  <li>
+                    <a
+                      href={`mailto:${email}`}
+                      className="transition-colors hover:text-[#BDE64A]"
+                    >
+                      {email}
+                    </a>
+                  </li>
+                )}
+                {phone && (
+                  <li>
+                    <a
+                      href={`tel:${phone.replace(/\s+/g, '')}`}
+                      className="transition-colors hover:text-[#BDE64A]"
+                    >
+                      {phone}
+                    </a>
+                  </li>
+                )}
+                {dailyHours && <li>{dailyHours}</li>}
+                {pickupNote && <li>{pickupNote}</li>}
+              </ul>
+            </div>
+          )}
 
-          <div className="flex items-start gap-3 lg:col-span-3 lg:justify-end">
-            {socialLinks.map((social) => {
-              const Icon = social.icon
-              return (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={social.label}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white/90 transition-colors hover:border-[#BDE64A] hover:bg-[#BDE64A]/15 hover:text-[#BDE64A]"
-                >
-                  <Icon size={16} aria-hidden="true" />
-                </a>
-              )
-            })}
-          </div>
+          {socialLinks.length > 0 && (
+            <div className="flex items-start gap-3 lg:col-span-4 lg:justify-end">
+              {socialLinks.map((social) => {
+                const Icon = social.icon
+                return (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={social.label}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white/90 transition-colors hover:border-[#BDE64A] hover:bg-[#BDE64A]/15 hover:text-[#BDE64A]"
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                  </a>
+                )
+              })}
+            </div>
+          )}
         </div>
 
         <div className="mt-12 border-t border-[#BDE64A]/35 pt-6">
           <div className="flex flex-col items-center justify-between gap-4 text-[12.5px] text-white sm:flex-row">
-            <p>{copyright}</p>
+            {copyright ? <p>{copyright}</p> : <span />}
 
             <Image
               src="/home/hero/Lotus icon.svg"
@@ -227,23 +217,35 @@ export function Footer({ local = 'en' }: FooterProps) {
               className="h-6 w-6 brightness-0 invert"
             />
 
-            <div className="flex items-center gap-6">
+            {/* <div className="flex items-center gap-6">
               <Link
                 href={buildHref('/about')}
                 className="transition-colors hover:text-[#BDE64A]"
               >
-                Privacy Policy
+                {t.footer.privacyPolicy}
               </Link>
               <Link
                 href={buildHref('/about')}
                 className="transition-colors hover:text-[#BDE64A]"
               >
-                Terms of Service
+                {t.footer.termsOfService}
               </Link>
+            </div> */}
+            <div className="flex items-center gap-1">
+              <span>Powered By</span>
+              <a
+                href="https://tech-gear.net/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className=" transition-colors hover:text-[#BDE64A]"
+              >
+                Tech Gear Solutions
+              </a>
+              <span>© 2026 All Rights Reserved</span>
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </footer>
   )
 }

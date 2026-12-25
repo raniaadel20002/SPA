@@ -74,3 +74,29 @@ export interface ProgramImageActionParams {
   id: number
   imageId: number
 }
+
+export interface ProgramFAQ {
+  id: number
+  entityType: string
+  entityId: number
+  text: string
+  answer: string
+  createdAt: string
+}
+
+export interface GetProgramFAQsParams extends PaginationParams {
+  ProgramId?: number
+  acceptLanguage?: string
+}
+
+export interface CreateProgramFAQDto {
+  programId: number
+  text: LocalizedTextFields
+  answer: LocalizedTextFields
+}
+
+export interface UpdateProgramFAQDto {
+  id: number
+  text: LocalizedTextFields
+  answer: LocalizedTextFields
+}

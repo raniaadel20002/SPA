@@ -18,7 +18,7 @@ export default async function HomePage({ params }: HomePageProps) {
       <HeroSection local={local} />
       <PackagesSection local={local} />
       <ProgramsSection local={local} />
-      <WhyChooseUsSection />
+      <WhyChooseUsSection local={local} />
       <GallerySection local={local} />
       <BlogsSection local={local} />
       <FAQSection local={local} />

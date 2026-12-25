@@ -1,27 +1,23 @@
 'use client'
 
+import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
-import { FiClock, FiShoppingCart } from 'react-icons/fi'
+import { FiClock, FiImage, FiShoppingCart } from 'react-icons/fi'
 import { toast } from 'sonner'
+import { useBookingCartStore } from '@/features/bookings'
 import type { Program } from '@/features/programs'
+import { getTranslations } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
+import { subtleCardHoverTap } from '@/shared/utils/motion'
+import { toSlug } from '@/shared/utils/slug'
 
 interface ProgramCardProps {
   program: Program
   local: string
   fallbackImageIndex?: number
 }
-
-const FALLBACK_PROGRAM_IMAGES = [
-  '/home/programs/006e06943dd899592add517227b58bacf461bc7b.png',
-  '/home/programs/00ee3b40893f960a6eb5e7fcab2db233da6c9a6b.png',
-  '/home/programs/a91a0bf0ab895f27d2204b29f34e840da1114ca0.png',
-  '/home/programs/b048579a1f51c50f38c06bc091f95ac7c71cd23e.png',
-  '/home/programs/de1a64a610dbe82e28bfbc0c09ec8cbf6f1f40cb.png',
-  '/home/programs/f240d88d2ea985a70754622d0fbcae159d350331.png',
-] as const
 
 function formatCurrency(currencyName?: string): string {
   const trimmed = currencyName?.trim()
@@ -38,23 +34,16 @@ function formatDuration(durationMinutes?: string, timeFrom?: string): string {
   return timeFrom?.trim() || '60 min'
 }
 
-export function ProgramCard({
-  program,
-  local,
-  fallbackImageIndex = 0,
-}: ProgramCardProps) {
+export function ProgramCard({ program, local }: ProgramCardProps) {
+  const t = getTranslations(local)
+  const addItemToCart = useBookingCartStore((state) => state.addItem)
   const primaryImage =
     program.images?.find((img) => img.isPrimary)?.imageUrl ||
     program.images?.[0]?.imageUrl
   const resolvedImage = resolveMediaUrl(primaryImage)
-  const fallbackImage =
-    FALLBACK_PROGRAM_IMAGES[
-    fallbackImageIndex % FALLBACK_PROGRAM_IMAGES.length
-    ]
   const [imageFailed, setImageFailed] = useState(false)
-  const imageSrc =
-    resolvedImage && !imageFailed ? resolvedImage : fallbackImage
-  const isRemoteImage = /^https?:\/\//i.test(imageSrc)
+  const imageSrc = resolvedImage && !imageFailed ? resolvedImage : null
+  const isRemoteImage = Boolean(imageSrc && /^https?:\/\//i.test(imageSrc))
 
   const currency = formatCurrency(program.currencyName)
   const durationLabel = formatDuration(
@@ -68,28 +57,56 @@ export function ProgramCard({
   const handleAddToCart = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
     event.stopPropagation()
-    toast.success(`${program.name} added to cart`, { position: 'top-center' })
+    addItemToCart({
+      kind: 'program',
+      entityId: program.id,
+      title: program.name,
+      categoryLabel: program.categoryName,
+      imageUrl: primaryImage,
+      unitPrice: program.price,
+      currency,
+      totalPersons: 1,
+    })
+    toast.success(`${program.name} ${t.bookingSidebar.addedToCartSuffix}`, {
+      position: 'top-center',
+    })
   }
 
   return (
-    <Link
-      href={`/${local}/programs/${program.id}`}
-      className="group flex h-auto w-full max-w-[420px] flex-col overflow-hidden rounded-[22px] border border-[#DBD0BF] bg-[linear-gradient(180deg,#F4E9DB_0%,#F8EEE4_100%)] shadow-[0_14px_34px_rgba(0,0,0,0.22)] transition-transform duration-300 hover:-translate-y-1"
+    <motion.div
+      {...subtleCardHoverTap}
+      className="flex w-full max-w-[410px]"
     >
+      <Link
+        href={`/${local}/programs/${toSlug(program.name)}`}
+        className="group flex h-auto w-full flex-col overflow-hidden rounded-[22px] border border-[#DBD0BF] bg-[linear-gradient(180deg,#F4E9DB_0%,#F8EEE4_100%)]"
+      >
       <div className="relative h-[288px] w-full overflow-hidden bg-[#1A3419]">
-        <Image
-          src={imageSrc}
-          alt={program.name}
-          fill
-          unoptimized={isRemoteImage}
-          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 382px"
-          onError={() => setImageFailed(true)}
-          className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-transparent"
-        />
+        {imageSrc ? (
+          <>
+            <Image
+              src={imageSrc}
+              alt={program.name}
+              fill
+              unoptimized={isRemoteImage}
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 382px"
+              onError={() => setImageFailed(true)}
+              className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-transparent"
+            />
+          </>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 flex flex-col items-center justify-end gap-1.5 bg-[linear-gradient(160deg,#234221_0%,#142914_100%)] pb-10 text-white/45"
+          >
+            <FiImage size={26} />
+            <span className="text-xs font-medium">{t.media.noImage}</span>
+          </div>
+        )}
         <div className="relative z-10 py-[36px] px-[18px]">
           <h3 className="font-serif text-[27px] leading-[1.15] font-bold text-white sm:text-[35px]">
             {program.name}
@@ -112,7 +129,7 @@ export function ProgramCard({
               height={18}
               className="h-[23px] w-[23px] shrink-0"
             />
-            <span>BOOK NOW</span>
+            <span>{t.blogDetails.bookNow}</span>
           </span>
 
           <button
@@ -121,7 +138,7 @@ export function ProgramCard({
             className="mt-2.5 flex h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#D9CDBD] bg-[linear-gradient(180deg,#FBF4EA_0%,#F0E5D8_100%)] text-[14px] font-bold tracking-[0.08em] text-[#1A3419] uppercase shadow-[0px_3px_7px_0px_#1A341933] transition-colors"
           >
             <FiShoppingCart size={18} strokeWidth={1.7} aria-hidden="true" />
-            <span>ADD TO CART</span>
+            <span>{t.bookingSidebar.addToCart}</span>
           </button>
         </div>
 
@@ -157,7 +174,7 @@ export function ProgramCard({
           <div className="mt-2.5 flex items-end justify-between gap-2">
             <div>
               <span className="block text-[13px] font-semibold tracking-[0.12em] text-[#1A3419] uppercase">
-                FROM
+                {t.programsSection.from}
               </span>
               <span className="mt-0.5 block text-[32px] leading-none font-bold tracking-tight text-[#1A3419]">
                 {currency} {program.price}
@@ -173,5 +190,6 @@ export function ProgramCard({
         </div>
       </div>
     </Link>
+    </motion.div>
   )
 }

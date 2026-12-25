@@ -1,4 +1,7 @@
-import type { GetAllProgramsParams } from '@/models/programs/program'
+import type {
+  GetAllProgramsParams,
+  GetProgramFAQsParams,
+} from '@/models/programs/program'
 
 export const programKeys = {
   all: ['programs'] as const,
@@ -9,5 +12,12 @@ export const programKeys = {
   detail: (id: number, acceptLanguage?: string) =>
     [...programKeys.details(), id, acceptLanguage ?? 'en'] as const,
   marker: (markerId: string, acceptLanguage?: string) =>
-    [...programKeys.details(), 'marker', markerId, acceptLanguage ?? 'en'] as const,
+    [
+      ...programKeys.details(),
+      'marker',
+      markerId,
+      acceptLanguage ?? 'en',
+    ] as const,
+  faqs: (params?: GetProgramFAQsParams) =>
+    [...programKeys.all, 'faqs', params ?? {}] as const,
 }

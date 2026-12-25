@@ -10,27 +10,37 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { FiGlobe, FiMenu, FiShoppingCart, FiX } from 'react-icons/fi'
+import { FiChevronDown, FiMenu, FiShoppingCart, FiX } from 'react-icons/fi'
+import { useBookingCartStore, useCartHydrated } from '@/features/bookings'
+import {
+  getTranslations,
+  normalizeLocale,
+  SUPPORTED_LOCALES,
+} from '@/shared/i18n'
+import { LocaleFlag } from './LocaleFlag'
 
 interface NavbarProps {
   local?: string
 }
 
-const NAV_ITEMS = [
-  { label: 'HOME', segment: '' },
-  { label: 'PROGRAMS', segment: '/programs' },
-  { label: 'GALLERY', segment: '/gallery' },
-  { label: 'BLOGS', segment: '/blogs' },
-  { label: 'ABOUT', segment: '/about' },
-  { label: 'CONTACT', segment: '/contact' },
-] as const
-
-const SUPPORTED_LOCALES = ['en', 'fr', 'ru', 'ro', 'pl'] as const
-
 export function Navbar({ local = 'en' }: NavbarProps) {
+  const activeLocale = normalizeLocale(local)
+  const t = getTranslations(activeLocale)
+
+  const navItems = [
+    { label: t.nav.home, segment: '' },
+    { label: t.nav.programs, segment: '/programs' },
+    { label: t.nav.gallery, segment: '/gallery' },
+    { label: t.nav.blogs, segment: '/blogs' },
+    { label: t.nav.about, segment: '/about' },
+    { label: t.nav.contact, segment: '/contact' },
+  ] as const
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [langMenuOpen, setLangMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const hydrated = useCartHydrated()
+  const cartCount = useBookingCartStore((state) => state.items.length)
   const pathname = usePathname()
   const router = useRouter()
   const { scrollY } = useScroll()
@@ -42,7 +52,7 @@ export function Navbar({ local = 'en' }: NavbarProps) {
     }
   })
 
-  const buildHref = (segment: string) => `/${local}${segment}`
+  const buildHref = (segment: string) => `/${activeLocale}${segment}`
 
   const handleLocaleSwitch = (targetLocale: string) => {
     setLangMenuOpen(false)
@@ -86,14 +96,12 @@ export function Navbar({ local = 'en' }: NavbarProps) {
       >
         <div
           className={`mx-auto flex max-w-[1640px] items-center justify-between px-5 transition-[padding] duration-200 sm:px-8 lg:px-16 xl:px-[104px] ${
-            isScrolled
-              ? 'py-2.5 lg:py-3'
-              : 'pt-4 pb-3 lg:pt-5 lg:pb-4'
+            isScrolled ? 'py-2.5 lg:py-3' : 'pt-4 pb-3 lg:pt-5 lg:pb-4'
           }`}
         >
           <Link
             href={buildHref('')}
-            aria-label="Lotus Spa Hurghada Home"
+            aria-label={t.nav.ariaHome}
             className="shrink-0 transition-opacity hover:opacity-85"
           >
             <Image
@@ -111,12 +119,12 @@ export function Navbar({ local = 'en' }: NavbarProps) {
           </Link>
 
           <nav
-            aria-label="Primary navigation"
+            aria-label={t.nav.ariaPrimaryNav}
             className="hidden items-center gap-6 lg:flex xl:gap-18"
           >
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <Link
-                key={item.label}
+                key={item.segment || 'home'}
                 href={buildHref(item.segment)}
                 className="text-[15px] font-semibold tracking-[0.12em] text-[#1A3419] uppercase transition-colors hover:text-[#267D32]"
               >
@@ -129,50 +137,60 @@ export function Navbar({ local = 'en' }: NavbarProps) {
             <div className="relative">
               <button
                 type="button"
-                aria-label="Select language"
+                aria-label={t.nav.selectLanguage}
                 aria-expanded={langMenuOpen}
                 onClick={() => setLangMenuOpen((prev) => !prev)}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#1A3419]/25 bg-white/50 px-4 text-[12.5px] font-semibold tracking-[0.08em] text-[#1A3419] backdrop-blur-sm transition-colors hover:border-[#267D32] hover:bg-white lg:h-11 lg:px-[18px] lg:text-[13px]"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-[#1A3419]/25 bg-white/50 px-3.5 text-[12.5px] font-semibold tracking-[0.08em] text-[#1A3419] backdrop-blur-sm transition-colors hover:border-[#267D32] hover:bg-white lg:h-11 lg:px-4 lg:text-[13px]"
               >
-                <FiGlobe size={16} strokeWidth={1.6} aria-hidden="true" />
-                <span>{local.toUpperCase()}</span>
+                <LocaleFlag code={activeLocale} />
+                <span>{activeLocale.toUpperCase()}</span>
+                <FiChevronDown size={14} aria-hidden="true" />
               </button>
 
               {langMenuOpen && (
                 <ul
-                  aria-label="Language options"
-                  className="absolute right-0 mt-2 w-24 overflow-hidden rounded-2xl border border-[#1A3419]/12 bg-white py-1 shadow-lg"
+                  aria-label={t.nav.ariaLanguageOptions}
+                  className="absolute right-0 mt-2 w-40 overflow-hidden rounded-2xl border border-[#1A3419]/12 bg-white py-1.5 shadow-lg"
                 >
-                  {SUPPORTED_LOCALES.map((code) => (
-                    <li key={code}>
-                      <button
-                        type="button"
-                        onClick={() => handleLocaleSwitch(code)}
-                        className={`block w-full px-4 py-2 text-left text-xs font-semibold tracking-[0.1em] uppercase transition-colors hover:bg-[#F8F8EF] ${
-                          code === local.toLowerCase()
-                            ? 'text-[#267D32]'
-                            : 'text-[#1A3419]'
-                        }`}
-                      >
-                        {code.toUpperCase()}
-                      </button>
-                    </li>
-                  ))}
+                  {SUPPORTED_LOCALES.map((item) => {
+                    const isActive = item.code === activeLocale
+                    return (
+                      <li key={item.code}>
+                        <button
+                          type="button"
+                          onClick={() => handleLocaleSwitch(item.code)}
+                          className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold transition-colors hover:bg-[#F8F8EF] ${
+                            isActive
+                              ? 'bg-[#E5F2C5]/45 text-[#267D32]'
+                              : 'text-[#1A3419]'
+                          }`}
+                        >
+                          <LocaleFlag code={item.code} />
+                          <span>{item.label}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </div>
 
             <Link
-              href={buildHref('/programs')}
-              aria-label="View selected treatments"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1A3419]/25 bg-white/50 text-[#1A3419] backdrop-blur-sm transition-colors hover:border-[#267D32] hover:bg-white lg:h-11 lg:w-11"
+              href={buildHref('/booking')}
+              aria-label={t.nav.viewSelectedTreatments}
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1A3419]/25 bg-white/50 text-[#1A3419] backdrop-blur-sm transition-colors hover:border-[#267D32] hover:bg-white lg:h-11 lg:w-11"
             >
               <FiShoppingCart size={18} strokeWidth={1.6} aria-hidden="true" />
+              {hydrated && cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#267D32] px-1 text-[10px] font-bold text-white shadow-xs">
+                  {cartCount}
+                </span>
+              )}
             </Link>
 
             <button
               type="button"
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#267D32] text-white shadow-sm transition-colors hover:bg-[#1A3419] lg:hidden"
@@ -189,12 +207,12 @@ export function Navbar({ local = 'en' }: NavbarProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              aria-label="Mobile navigation"
+              aria-label={t.nav.ariaMobileNav}
               className="mx-5 mt-1 mb-3 rounded-2xl border border-[#1A3419]/10 bg-white/95 p-4 shadow-lg backdrop-blur-md sm:mx-8 lg:hidden"
             >
               <ul className="flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => (
-                  <li key={item.label}>
+                {navItems.map((item) => (
+                  <li key={item.segment || 'home'}>
                     <Link
                       href={buildHref(item.segment)}
                       onClick={() => setMobileMenuOpen(false)}

@@ -8,33 +8,18 @@ import { FiArrowRight } from 'react-icons/fi'
 import apiClient from '@/clientApi/apiConfig'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import { useHeroImages } from '@/features/hero-images'
+import { getTranslations } from '@/shared/i18n'
 
 interface HeroSectionProps {
   local?: string
 }
 
 const DEFAULT_HERO_IMAGE = '/home/hero/default.png'
-const DEFAULT_HEADING_PRIMARY = 'Your Wellness'
-const DEFAULT_HEADING_ACCENT = 'Our Priority'
-const DEFAULT_DESCRIPTION =
-  'Experience the perfect blend of relaxation and rejuvenation at Lotus Spa Hurghada.'
 
-const FEATURE_HIGHLIGHTS = [
-  {
-    icon: '/home/hero/Lotus icon (1).svg',
-    lineOne: 'Premium Spa',
-    lineTwo: 'Experience',
-  },
-  {
-    icon: '/home/hero/Leaf.svg',
-    lineOne: 'Natural & Organic',
-    lineTwo: 'Products',
-  },
-  {
-    icon: '/home/hero/Therapist in lotus pose.svg',
-    lineOne: 'Professional',
-    lineTwo: 'Therapists',
-  },
+const FEATURE_HIGHLIGHT_ICONS = [
+  '/home/hero/Lotus icon (1).svg',
+  '/home/hero/Leaf.svg',
+  '/home/hero/Therapist in lotus pose.svg',
 ] as const
 
 function resolveHeroImageUrl(rawUrl?: string | null): string | null {
@@ -54,15 +39,19 @@ function resolveHeroImageUrl(rawUrl?: string | null): string | null {
   }
 }
 
-function splitHeading(rawTitle?: string | null): {
+function splitHeading(
+  rawTitle: string | null | undefined,
+  defaultPrimary: string,
+  defaultAccent: string
+): {
   primary: string
   accent: string
 } {
   const trimmed = rawTitle?.trim()
   if (!trimmed) {
     return {
-      primary: DEFAULT_HEADING_PRIMARY,
-      accent: DEFAULT_HEADING_ACCENT,
+      primary: defaultPrimary,
+      accent: defaultAccent,
     }
   }
 
@@ -94,6 +83,7 @@ function splitHeading(rawTitle?: string | null): {
 }
 
 export function HeroSection({ local = 'en' }: HeroSectionProps) {
+  const t = getTranslations(local)
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const { data } = useHeroImages({ acceptLanguage: local })
 
@@ -115,8 +105,13 @@ export function HeroSection({ local = 'en' }: HeroSectionProps) {
       : DEFAULT_HERO_IMAGE
 
   const isRemoteImage = /^https?:\/\//i.test(heroImageSrc)
-  const heading = splitHeading(activeHero?.title)
-  const description = activeHero?.description?.trim() || DEFAULT_DESCRIPTION
+  const heading = splitHeading(
+    activeHero?.title,
+    t.hero.defaultPrimary,
+    t.hero.defaultAccent
+  )
+  const description =
+    activeHero?.description?.trim() || t.hero.defaultDescription
   const imageAlt =
     activeHero?.title?.trim() || 'Lotus Spa Hurghada luxury wellness treatment'
 
@@ -175,7 +170,7 @@ export function HeroSection({ local = 'en' }: HeroSectionProps) {
               height={18}
               className="h-[18px] w-[18px] shrink-0"
             />
-            <span>Relax · Rejuvenate · Rebalance</span>
+            <span>{t.hero.badge}</span>
           </div>
 
           <h1 className="mt-6 font-serif text-[46px] leading-[1.03] font-bold tracking-[-0.01em] text-[#1A3419] sm:text-[64px] lg:text-[98px]">
@@ -195,7 +190,7 @@ export function HeroSection({ local = 'en' }: HeroSectionProps) {
             href={`/${local}/programs`}
             className="mt-7 inline-flex h-[54px] items-center justify-center gap-3 rounded-full bg-[#267D32] px-7 text-[15px] font-bold text-white transition-colors hover:bg-[#1A3419]"
           >
-            <span>Explore Our Programs</span>
+            <span>{t.hero.exploreButton}</span>
             <FiArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </motion.div>
@@ -213,14 +208,14 @@ export function HeroSection({ local = 'en' }: HeroSectionProps) {
           />
         </div>
 
-        <div className="relative z-20 mx-auto mt-8 grid max-w-[711px] grid-cols-1 divide-y divide-[#1A3419] rounded-[70px] bg-[#FDFDFB] px-5 py-3 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 sm:py-4 lg:mt-[58px]">
-          {FEATURE_HIGHLIGHTS.map((item) => (
+        <div className="relative z-20 mx-auto mt-8 grid max-w-[711px] grid-cols-1 divide-y divide-[#267D32]/32 rounded-[70px] bg-[#FFFFFF]/72 px-5 py-3 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 sm:py-4 lg:mt-[58px]">
+          {t.hero.highlights.map((item, idx) => (
             <div
               key={item.lineOne}
               className="flex items-center justify-center gap-3 py-2.5 sm:px-4 sm:py-0"
             >
               <Image
-                src={item.icon}
+                src={FEATURE_HIGHLIGHT_ICONS[idx] ?? FEATURE_HIGHLIGHT_ICONS[0]}
                 alt=""
                 width={36}
                 height={36}

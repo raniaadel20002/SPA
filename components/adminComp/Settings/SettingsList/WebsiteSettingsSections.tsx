@@ -2,6 +2,7 @@
 
 import { FiEdit2, FiSliders } from 'react-icons/fi'
 import {
+  isHiddenSettingValue,
   WEBSITE_SETTINGS_CATALOG,
   type WebsiteSettingDefinition,
   type WebsiteSettingGroup,
@@ -73,6 +74,7 @@ export function WebsiteSettingsSections({
               {items.map((item) => {
                 const existing = settingsByKey.get(item.key) ?? null
                 const effectiveValue = existing?.value ?? item.defaultValue
+                const isHidden = isHiddenSettingValue(effectiveValue)
 
                 return (
                   <div
@@ -96,6 +98,11 @@ export function WebsiteSettingsSections({
                         >
                           {existing ? 'Saved in Backend' : 'Default Value'}
                         </span>
+                        {isHidden && (
+                          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10.5px] font-semibold text-amber-800">
+                            Hidden on Website
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1 text-xs text-[#1A3419]/60">
                         {item.description}

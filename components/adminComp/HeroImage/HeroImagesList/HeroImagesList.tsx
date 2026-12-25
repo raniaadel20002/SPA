@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
-import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi'
+import { FiEdit2, FiImage, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import {
@@ -66,21 +66,25 @@ export function HeroImagesList() {
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
-            const src = resolveMediaUrl(item.imageUrl) ?? '/home/hero/default.png'
+            const src = resolveMediaUrl(item.imageUrl)
             return (
               <article
                 key={item.id}
                 className="overflow-hidden rounded-2xl border border-[#1A3419]/10 bg-white shadow-sm"
               >
-                <div className="relative h-44 w-full bg-[#E5F2C5]/30">
-                  <Image
-                    src={src}
-                    alt={item.title || 'Hero image'}
-                    fill
-                    unoptimized={/^https?:\/\//i.test(src)}
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                  />
+                <div className="relative flex h-44 w-full items-center justify-center bg-[#E5F2C5]/30 text-[#1A3419]/45">
+                  {src ? (
+                    <Image
+                      src={src}
+                      alt={item.title || 'Hero image'}
+                      fill
+                      unoptimized={/^https?:\/\//i.test(src)}
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <FiImage size={28} aria-hidden="true" />
+                  )}
                   <span className="absolute top-3 left-3 rounded-full bg-[#1A3419]/85 px-3 py-1 text-[11px] font-semibold text-white">
                     Order #{item.displayOrder}
                   </span>

@@ -18,10 +18,8 @@ const LOCALES: ReadonlyArray<{
   name: string
 }> = [
   { key: 'en', code: 'EN', name: 'English' },
+  { key: 'de', code: 'DE', name: 'German' },
   { key: 'fr', code: 'FR', name: 'French' },
-  { key: 'ru', code: 'RU', name: 'Russian' },
-  { key: 'ro', code: 'RO', name: 'Romanian' },
-  { key: 'pl', code: 'PL', name: 'Polish' },
 ]
 
 export function LocalizedInputs({

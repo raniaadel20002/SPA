@@ -23,12 +23,31 @@ interface SettingFormBodyProps {
   onClose: () => void
 }
 
+const WHATSAPP_NUMBER_KEYS = new Set([
+  'whatsapp_number',
+  'floating_whatsapp',
+])
+
+function isWhatsAppNumberKey(key: string): boolean {
+  return WHATSAPP_NUMBER_KEYS.has(key.trim())
+}
+
+function isValidPhoneNumber(value: string): boolean {
+  const trimmed = value.trim()
+  if (!/^\+?[0-9\s\-()]+$/.test(trimmed)) {
+    return false
+  }
+  const digits = trimmed.replace(/\D/g, '')
+  return digits.length >= 7 && digits.length <= 15
+}
+
 function SettingFormBody({ setting, preset, onClose }: SettingFormBodyProps) {
   const isEditing = Boolean(setting)
   const [keyName, setKeyName] = useState(setting?.key ?? preset?.key ?? '')
   const [value, setValue] = useState(
     setting?.value ?? preset?.defaultValue ?? ''
   )
+  const isWhatsAppField = isWhatsAppNumberKey(keyName)
 
   const createMutation = useCreateSetting({
     onSuccess: () => {
@@ -58,7 +77,20 @@ function SettingFormBody({ setting, preset, onClose }: SettingFormBodyProps) {
     }
 
     if (!trimmedValue) {
-      toast.error('Setting value is required', { position: 'top-center' })
+      toast.error(
+        isWhatsAppField
+          ? 'WhatsApp phone number is required'
+          : 'Setting value is required',
+        { position: 'top-center' }
+      )
+      return
+    }
+
+    if (isWhatsAppField && !isValidPhoneNumber(trimmedValue)) {
+      toast.error(
+        'Enter a valid WhatsApp phone number (7 to 15 digits, e.g. +20 123 456 7890).',
+        { position: 'top-center' }
+      )
       return
     }
 
@@ -107,17 +139,36 @@ function SettingFormBody({ setting, preset, onClose }: SettingFormBodyProps) {
           htmlFor="setting-value"
           className="mb-1.5 block text-xs font-semibold tracking-wider text-[#1A3419]/75 uppercase"
         >
-          Value
+          {isWhatsAppField ? 'WhatsApp Phone Number *' : 'Value *'}
         </label>
-        <textarea
-          id="setting-value"
-          rows={preset?.multiline ? 5 : 3}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Enter setting value"
-          disabled={isPending}
-          className="w-full rounded-xl border border-[#1A3419]/15 bg-white px-4 py-2.5 text-sm text-[#1A3419] placeholder:text-[#1A3419]/40 focus:border-[#267D32] focus:outline-none disabled:opacity-60"
-        />
+        {isWhatsAppField ? (
+          <input
+            id="setting-value"
+            type="tel"
+            required
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="e.g. +20 123 456 7890"
+            disabled={isPending}
+            className="w-full rounded-xl border border-[#1A3419]/15 bg-white px-4 py-2.5 text-sm text-[#1A3419] placeholder:text-[#1A3419]/40 focus:border-[#267D32] focus:outline-none disabled:opacity-60"
+          />
+        ) : (
+          <textarea
+            id="setting-value"
+            rows={preset?.multiline ? 5 : 3}
+            required
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="Enter setting value"
+            disabled={isPending}
+            className="w-full rounded-xl border border-[#1A3419]/15 bg-white px-4 py-2.5 text-sm text-[#1A3419] placeholder:text-[#1A3419]/40 focus:border-[#267D32] focus:outline-none disabled:opacity-60"
+          />
+        )}
+        <p className="mt-1.5 text-xs text-[#1A3419]/60">
+          {isWhatsAppField
+            ? 'Required. Enter a valid phone number with country code (e.g. +20 123 456 7890).'
+            : 'Set the value to "#" to hide its corresponding element on the public website..'}
+        </p>
       </div>
 
       <div className="flex items-center justify-end gap-3 border-t border-[#1A3419]/10 pt-4">

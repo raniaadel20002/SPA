@@ -23,10 +23,8 @@ const LOCALIZED_KEYS: ReadonlyArray<{
   suffix: string
 }> = [
   { field: 'en', suffix: 'En' },
+  { field: 'de', suffix: 'De' },
   { field: 'fr', suffix: 'Fr' },
-  { field: 'ru', suffix: 'Ru' },
-  { field: 'ro', suffix: 'Ro' },
-  { field: 'pl', suffix: 'Pl' },
 ]
 
 function appendLocalizedGroup(

@@ -4,6 +4,12 @@ import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useBlogs } from '@/features/blogs'
+import { getTranslations } from '@/shared/i18n'
+import {
+  MOTION_VIEWPORT,
+  staggerContainerVariants,
+  staggerItemVariants,
+} from '@/shared/utils/motion'
 import { BlogCard } from './BlogCard'
 
 interface BlogsSectionProps {
@@ -11,6 +17,7 @@ interface BlogsSectionProps {
 }
 
 export function BlogsSection({ local = 'en' }: BlogsSectionProps) {
+  const t = getTranslations(local)
   const { data, isLoading } = useBlogs({
     PageNumber: 1,
     PageSize: 3,
@@ -36,7 +43,7 @@ export function BlogsSection({ local = 'en' }: BlogsSectionProps) {
             id="blogs-heading"
             className="font-serif text-[38px] leading-[1.08] font-bold text-white sm:text-[50px] lg:text-[56px]"
           >
-            Blogs
+            {t.blogsSection.heading}
           </h2>
 
           <div className="mt-3 flex items-center justify-center gap-3.5">
@@ -52,8 +59,7 @@ export function BlogsSection({ local = 'en' }: BlogsSectionProps) {
           </div>
 
           <p className="mt-3.5 text-[14.5px] leading-[1.6] text-white/85 sm:text-[15.5px]">
-            Local tips and wellness guides to help you plan your time in
-            Hurghada.
+            {t.blogsSection.subtitle}
           </p>
         </motion.div>
 
@@ -67,20 +73,27 @@ export function BlogsSection({ local = 'en' }: BlogsSectionProps) {
             ))}
           </div>
         ) : blogs.length > 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <motion.div
+            variants={staggerContainerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={MOTION_VIEWPORT}
+            className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          >
             {blogs.slice(0, 3).map((blog, index) => (
-              <BlogCard
-                key={blog.id}
-                blog={blog}
-                local={local}
-                fallbackImageIndex={index}
-              />
+              <motion.div key={blog.id} variants={staggerItemVariants}>
+                <BlogCard
+                  blog={blog}
+                  local={local}
+                  fallbackImageIndex={index}
+                />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         ) : (
           <div className="mt-10 rounded-3xl border border-white/15 bg-white/5 px-6 py-12 text-center">
             <p className="text-[15px] text-white/80">
-              No blog articles are currently available.
+              {t.blogsSection.empty}
             </p>
           </div>
         )}
@@ -90,7 +103,7 @@ export function BlogsSection({ local = 'en' }: BlogsSectionProps) {
             href={`/${local}/blogs`}
             className="inline-flex h-[48px] items-center justify-center rounded-full border-2 border-white px-12 text-[14.5px] font-bold text-white transition-colors hover:border-[#BDE64A] hover:bg-white/10"
           >
-            View more
+            {t.blogsSection.viewMore}
           </Link>
         </div>
       </div>
