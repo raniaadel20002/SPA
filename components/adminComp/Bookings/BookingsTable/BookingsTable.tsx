@@ -1,0 +1,217 @@
+'use client'
+
+import { useState } from 'react'
+import { FiCheck, FiCheckCircle, FiEye, FiSearch, FiTrash2 } from 'react-icons/fi'
+import { toast } from 'sonner'
+import { AdminShell } from '@/components/adminComp/Common/AdminShell'
+import {
+  useBookings,
+  useConfirmBooking,
+  useDeleteBooking,
+  useFinishBooking,
+  type Booking,
+  type BookingStatusFilter,
+} from '@/features/bookings'
+import { BookingDetails } from '../BookingDetails/BookingDetails'
+
+const STATUS_OPTIONS: ReadonlyArray<{
+  label: string
+  value: '' | BookingStatusFilter
+}> = [
+  { label: 'All Statuses', value: '' },
+  { label: 'Status 0 (Pending)', value: 0 },
+  { label: 'Status 1 (Confirmed)', value: 1 },
+  { label: 'Status 2 (Finished)', value: 2 },
+  { label: 'Status 3 (Cancelled)', value: 3 },
+]
+
+export function BookingsTable() {
+  const [searchItem, setSearchItem] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'' | BookingStatusFilter>('')
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
+
+  const { data, isLoading } = useBookings({
+    PageNumber: 1,
+    PageSize: 50,
+    SearchItem: searchItem.trim() || undefined,
+    Status: statusFilter === '' ? undefined : statusFilter,
+  })
+
+  const confirmMutation = useConfirmBooking()
+  const finishMutation = useFinishBooking()
+  const deleteMutation = useDeleteBooking()
+
+  const bookings = data?.data ?? []
+
+  const handleDelete = (booking: Booking) => {
+    if (
+      !window.confirm(
+        `Delete booking #${booking.id} for ${booking.firstName} ${booking.lastName}?`
+      )
+    ) {
+      return
+    }
+    deleteMutation.mutate(booking.id, {
+      onSuccess: () =>
+        toast.success('Booking deleted', { position: 'top-center' }),
+    })
+  }
+
+  return (
+    <AdminShell
+      title="Bookings"
+      subtitle="View, confirm, finish, or delete guest bookings"
+    >
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[240px] flex-1">
+          <FiSearch
+            size={15}
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#1A3419]/45"
+          />
+          <input
+            type="search"
+            value={searchItem}
+            onChange={(e) => setSearchItem(e.target.value)}
+            placeholder="Search by guest name, email, or hotel..."
+            className="h-10 w-full rounded-full border border-[#1A3419]/15 bg-white pr-4 pl-10 text-sm text-[#1A3419] focus:border-[#267D32] focus:outline-none"
+          />
+        </div>
+
+        <select
+          aria-label="Filter by status"
+          value={statusFilter}
+          onChange={(e) =>
+            setStatusFilter(
+              e.target.value === ''
+                ? ''
+                : (Number(e.target.value) as BookingStatusFilter)
+            )
+          }
+          className="h-10 rounded-full border border-[#1A3419]/15 bg-white px-4 text-xs font-semibold text-[#1A3419] focus:border-[#267D32] focus:outline-none"
+        >
+          {STATUS_OPTIONS.map((opt) => (
+            <option key={String(opt.value)} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-[#1A3419]/10 bg-white">
+        {isLoading ? (
+          <div className="p-8 text-center text-sm text-[#1A3419]/65">
+            Loading bookings...
+          </div>
+        ) : bookings.length === 0 ? (
+          <div className="p-8 text-center text-sm text-[#1A3419]/65">
+            No bookings found.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-[#1A3419]/10 bg-[#F6F3EC] text-[11px] font-semibold tracking-wider text-[#1A3419]/70 uppercase">
+                <tr>
+                  <th className="px-5 py-3.5">Guest</th>
+                  <th className="px-5 py-3.5">Hotel</th>
+                  <th className="px-5 py-3.5">Date</th>
+                  <th className="px-5 py-3.5">Total</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1A3419]/8">
+                {bookings.map((booking) => (
+                  <tr key={booking.id} className="hover:bg-[#F8F8EF]/60">
+                    <td className="px-5 py-3.5">
+                      <p className="font-medium">
+                        {booking.firstName} {booking.lastName}
+                      </p>
+                      <p className="text-xs text-[#1A3419]/65">
+                        {booking.phone}
+                      </p>
+                    </td>
+                    <td className="px-5 py-3.5 text-[#1A3419]/75">
+                      {booking.hotelName}
+                      {booking.roomNo ? ` (${booking.roomNo})` : ''}
+                    </td>
+                    <td className="px-5 py-3.5 text-[#1A3419]/75">
+                      {booking.bookingDate}
+                    </td>
+                    <td className="px-5 py-3.5 font-semibold">
+                      € {booking.totalPrice}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span className="rounded-full bg-[#E5F2C5] px-2.5 py-0.5 text-xs font-semibold text-[#1A3419]">
+                        {booking.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedBooking(booking)}
+                          aria-label={`View booking ${booking.id}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                        >
+                          <FiEye size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            confirmMutation.mutate(booking.id, {
+                              onSuccess: () =>
+                                toast.success('Booking confirmed', {
+                                  position: 'top-center',
+                                }),
+                            })
+                          }
+                          aria-label={`Confirm booking ${booking.id}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#267D32] hover:bg-[#E5F2C5]"
+                        >
+                          <FiCheck size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            finishMutation.mutate(booking.id, {
+                              onSuccess: () =>
+                                toast.success('Booking finished', {
+                                  position: 'top-center',
+                                }),
+                            })
+                          }
+                          aria-label={`Finish booking ${booking.id}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:bg-[#E5F2C5]"
+                        >
+                          <FiCheckCircle size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(booking)}
+                          disabled={deleteMutation.isPending}
+                          aria-label={`Delete booking ${booking.id}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                        >
+                          <FiTrash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {selectedBooking && (
+        <BookingDetails
+          key={selectedBooking.id}
+          open={Boolean(selectedBooking)}
+          booking={selectedBooking}
+          onClose={() => setSelectedBooking(null)}
+        />
+      )}
+    </AdminShell>
+  )
+}

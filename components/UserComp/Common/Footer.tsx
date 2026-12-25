@@ -1,0 +1,249 @@
+'use client'
+
+import Image from 'next/image'
+import Link from 'next/link'
+import {
+  FaFacebookF,
+  FaInstagram,
+  FaWhatsapp,
+  FaYoutube,
+} from 'react-icons/fa'
+import { useWebsiteSettings } from '@/features/settings'
+
+interface FooterProps {
+  local?: string
+}
+
+const EXPERIENCE_LINKS = [
+  'Relax Massage',
+  'Skin Care',
+  'Body Care',
+  'Wellness Ritual',
+  'Hair Salon',
+  'Turkish Hammam',
+] as const
+
+const SPA_LINKS = [
+  { label: 'Home', segment: '' },
+  { label: 'All Services', segment: '/programs' },
+  { label: 'Photo Gallery', segment: '/gallery' },
+  { label: 'Blogs', segment: '/blogs' },
+  { label: 'FAQs', segment: '/contact' },
+] as const
+
+const SOCIAL_LINKS = [
+  { label: 'Instagram', href: 'https://instagram.com', icon: FaInstagram },
+  { label: 'Facebook', href: 'https://facebook.com', icon: FaFacebookF },
+  { label: 'WhatsApp', href: 'https://whatsapp.com', icon: FaWhatsapp },
+  { label: 'YouTube', href: 'https://youtube.com', icon: FaYoutube },
+] as const
+
+export function Footer({ local = 'en' }: FooterProps) {
+  const { getSetting } = useWebsiteSettings()
+  const buildHref = (segment: string) => `/${local}${segment}`
+
+  const tagline = getSetting(
+    'site_tagline',
+    'An oasis of authentic hammam rituals, soothing massage and holistic beauty on the Red Sea coast.'
+  )
+  const location = getSetting('footer_location', 'Hurghada, Red Sea, Egypt')
+  const email = getSetting('footer_email', 'hello@wellness-hurghada.com')
+  const phone = getSetting('contact_phone', '+20 123 456 7890')
+  const dailyHours = getSetting('footer_hours', 'Open daily: 09:00 – 22:00')
+  const pickupNote = getSetting(
+    'footer_pickup_note',
+    'Free hotel pickup included'
+  )
+  const copyright = getSetting(
+    'footer_copyright',
+    '© 2026 Wellness & Beauty Hurghada. All rights reserved.'
+  )
+
+  const socialLinks = [
+    {
+      label: 'Instagram',
+      href: getSetting('social_instagram', SOCIAL_LINKS[0].href),
+      icon: FaInstagram,
+    },
+    {
+      label: 'Facebook',
+      href: getSetting('social_facebook', SOCIAL_LINKS[1].href),
+      icon: FaFacebookF,
+    },
+    {
+      label: 'WhatsApp',
+      href: getSetting('social_whatsapp', SOCIAL_LINKS[2].href),
+      icon: FaWhatsapp,
+    },
+    {
+      label: 'YouTube',
+      href: getSetting('social_youtube', SOCIAL_LINKS[3].href),
+      icon: FaYoutube,
+    },
+  ]
+
+  return (
+    <footer className="relative w-full overflow-hidden bg-[#1A3419] text-white">
+      <div className="pointer-events-none absolute top-10 right-0 hidden h-[350px] w-[58%] overflow-hidden lg:block">
+        <Image
+          src="/home/footer/pic.png"
+          alt=""
+          fill
+          sizes="58vw"
+          className="object-cover object-right opacity-90"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_right,#1A3419_0%,rgba(26,52,25,0.72)_22%,transparent_55%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#1A3419] via-transparent to-transparent"
+        />
+      </div>
+
+      <Image
+        src="/home/footer/footer-wave.svg"
+        alt=""
+        width={1440}
+        height={129}
+        aria-hidden="true"
+        className="pointer-events-none relative z-10 -mt-px block h-auto w-full select-none"
+      />
+
+      <div className="relative z-20 mx-auto max-w-[1640px] px-5 pt-10 pb-8 sm:px-8 lg:px-16 lg:pt-14 xl:px-[104px]">
+        <div className="max-w-[390px]">
+          <Link
+            href={buildHref('')}
+            aria-label="Lotus Spa Hurghada Home"
+            className="inline-block transition-opacity hover:opacity-90"
+          >
+            <Image
+              src="/home/footer/logo.svg"
+              alt="Lotus Spa Hurghada"
+              width={182}
+              height={102}
+              className="h-16 w-auto sm:h-[100px]"
+            />
+          </Link>
+
+          <p className="mt-4 text-[16px] leading-[1.6] text-white sm:text-[16px]">
+            {tagline}
+          </p>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-3">
+            <h3 className="font-serif text-[23px] leading-none font-bold text-[#BDE64A]">
+              Experiences
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-[13.5px] text-white">
+              {EXPERIENCE_LINKS.map((item) => (
+                <li key={item}>
+                  <Link
+                    href={buildHref('/programs')}
+                    className="transition-colors hover:text-[#BDE64A]"
+                  >
+                    {item}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h3 className="font-serif text-[23px] leading-none font-bold text-[#BDE64A]">
+              The Spa
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-[13.5px] text-white">
+              {SPA_LINKS.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    href={buildHref(item.segment)}
+                    className="transition-colors hover:text-[#BDE64A]"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h3 className="font-serif text-[23px] leading-none font-bold text-[#BDE64A]">
+              Visit &amp; Booking
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-[13.5px] text-white">
+              <li>{location}</li>
+              <li>
+                <a
+                  href={`mailto:${email}`}
+                  className="transition-colors hover:text-[#BDE64A]"
+                >
+                  {email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`tel:${phone.replace(/\s+/g, '')}`}
+                  className="transition-colors hover:text-[#BDE64A]"
+                >
+                  {phone}
+                </a>
+              </li>
+              <li>{dailyHours}</li>
+              <li>{pickupNote}</li>
+            </ul>
+          </div>
+
+          <div className="flex items-start gap-3 lg:col-span-3 lg:justify-end">
+            {socialLinks.map((social) => {
+              const Icon = social.icon
+              return (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={social.label}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white/90 transition-colors hover:border-[#BDE64A] hover:bg-[#BDE64A]/15 hover:text-[#BDE64A]"
+                >
+                  <Icon size={16} aria-hidden="true" />
+                </a>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="mt-12 border-t border-[#BDE64A]/35 pt-6">
+          <div className="flex flex-col items-center justify-between gap-4 text-[12.5px] text-white sm:flex-row">
+            <p>{copyright}</p>
+
+            <Image
+              src="/home/hero/Lotus icon.svg"
+              alt=""
+              width={24}
+              height={24}
+              className="h-6 w-6 brightness-0 invert"
+            />
+
+            <div className="flex items-center gap-6">
+              <Link
+                href={buildHref('/about')}
+                className="transition-colors hover:text-[#BDE64A]"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                href={buildHref('/about')}
+                className="transition-colors hover:text-[#BDE64A]"
+              >
+                Terms of Service
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}

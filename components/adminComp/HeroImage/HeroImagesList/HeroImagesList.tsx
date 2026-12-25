@@ -1,0 +1,136 @@
+'use client'
+
+import Image from 'next/image'
+import { useState } from 'react'
+import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi'
+import { toast } from 'sonner'
+import { AdminShell } from '@/components/adminComp/Common/AdminShell'
+import {
+  useDeleteHeroImage,
+  useHeroImages,
+  type HeroImage,
+} from '@/features/hero-images'
+import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
+import { HeroImageForm } from '../HeroImageForm/HeroImageForm'
+
+export function HeroImagesList() {
+  const [locale, setLocale] = useState('en')
+  const { data, isLoading } = useHeroImages({ acceptLanguage: locale })
+  const deleteMutation = useDeleteHeroImage()
+
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [editingItem, setEditingItem] = useState<HeroImage | null>(null)
+
+  const items = [...(data?.data ?? [])].sort(
+    (a, b) => a.displayOrder - b.displayOrder
+  )
+
+  const handleDelete = (item: HeroImage) => {
+    if (!window.confirm(`Delete hero image "${item.title || item.id}"?`)) return
+    deleteMutation.mutate(item.id, {
+      onSuccess: () => {
+        toast.success('Hero image deleted', { position: 'top-center' })
+      },
+    })
+  }
+
+  return (
+    <AdminShell
+      title="Hero Images"
+      subtitle="Manage homepage hero banners and display order"
+      locale={locale}
+      onLocaleChange={setLocale}
+    >
+      <div className="mb-5 flex justify-end">
+        <button
+          type="button"
+          onClick={() => {
+            setEditingItem(null)
+            setDrawerOpen(true)
+          }}
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#267D32] px-5 text-xs font-semibold text-white hover:bg-[#1A3419]"
+        >
+          <FiPlus size={15} />
+          <span>Add Hero Image</span>
+        </button>
+      </div>
+
+      {isLoading ? (
+        <div className="rounded-2xl border border-[#1A3419]/10 bg-white p-8 text-center text-sm text-[#1A3419]/65">
+          Loading hero images...
+        </div>
+      ) : items.length === 0 ? (
+        <div className="rounded-2xl border border-[#1A3419]/10 bg-white p-8 text-center text-sm text-[#1A3419]/65">
+          No hero images found.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {items.map((item) => {
+            const src = resolveMediaUrl(item.imageUrl) ?? '/home/hero/default.png'
+            return (
+              <article
+                key={item.id}
+                className="overflow-hidden rounded-2xl border border-[#1A3419]/10 bg-white shadow-sm"
+              >
+                <div className="relative h-44 w-full bg-[#E5F2C5]/30">
+                  <Image
+                    src={src}
+                    alt={item.title || 'Hero image'}
+                    fill
+                    unoptimized={/^https?:\/\//i.test(src)}
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                  <span className="absolute top-3 left-3 rounded-full bg-[#1A3419]/85 px-3 py-1 text-[11px] font-semibold text-white">
+                    Order #{item.displayOrder}
+                  </span>
+                </div>
+
+                <div className="p-4">
+                  <h2 className="font-serif text-[22px] leading-snug font-medium text-[#1A3419]">
+                    {item.title || 'Untitled Hero'}
+                  </h2>
+                  <p className="mt-1 line-clamp-2 text-xs text-[#1A3419]/70">
+                    {item.description || 'No description'}
+                  </p>
+
+                  <div className="mt-4 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingItem(item)
+                        setDrawerOpen(true)
+                      }}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1A3419]/15 px-3 text-xs font-medium text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
+                    >
+                      <FiEdit2 size={13} />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item)}
+                      disabled={deleteMutation.isPending}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <FiTrash2 size={13} />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
+
+      {drawerOpen && (
+        <HeroImageForm
+          key={editingItem?.id ?? 'new'}
+          open={drawerOpen}
+          item={editingItem}
+          onClose={() => setDrawerOpen(false)}
+        />
+      )}
+    </AdminShell>
+  )
+}
