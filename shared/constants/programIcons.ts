@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
+
 export interface ProgramIconOption {
   id: string
   label: string
@@ -30,4 +32,10 @@ export function matchProgramIconOption(
       option.id === normalized ||
       option.label.toLowerCase() === normalized
   )
+}
+
+export function resolveProgramIconSrc(value?: string | null): string | null {
+  const matched = matchProgramIconOption(value)
+  if (matched) return matched.src
+  return resolveMediaUrl(value)
 }

@@ -6,8 +6,15 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { FiCheck, FiChevronRight, FiImage, FiMinus, FiPlus, FiStar, FiX } from 'react-icons/fi'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
-import { usePackage, usePackageFAQs, usePackages } from '@/features/packages'
+import {
+  enrichPackagePrograms,
+  usePackage,
+  usePackageFAQs,
+  usePackages,
+} from '@/features/packages'
+import { usePrograms } from '@/features/programs'
 import { usePackageReviewAverage } from '@/features/reviews'
+import { resolveProgramIconSrc } from '@/shared/constants/programIcons'
 import { getTranslations } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 import { matchesSlug, parseNumericSlug } from '@/shared/utils/slug'
@@ -71,6 +78,10 @@ export function PackageDetailsContent({
   const { data: averageData } = usePackageReviewAverage(packageId, {
     enabled: packageId > 0,
   })
+  const { data: programsData } = usePrograms(
+    { PageNumber: 1, PageSize: 100, includeInactive: true, acceptLanguage: local },
+    { enabled: packageId > 0 }
+  )
 
   const isLoading =
     (numericId === null && isListLoading) || (packageId > 0 && isDetailLoading)
@@ -79,20 +90,25 @@ export function PackageDetailsContent({
   const pkg = data?.data
   const faqs = faqsData?.data ?? []
 
+  const enrichedPrograms = useMemo(
+    () => enrichPackagePrograms(pkg?.programs, programsData?.data),
+    [pkg?.programs, programsData?.data]
+  )
+
   const highlights = useMemo(() => {
-    const items = (pkg?.programs ?? []).flatMap((p) => p.highlights ?? [])
+    const items = enrichedPrograms.flatMap((p) => p.highlights ?? [])
     return Array.from(new Set(items.filter((x) => x.trim().length > 0)))
-  }, [pkg?.programs])
+  }, [enrichedPrograms])
 
   const includes = useMemo(() => {
-    const items = (pkg?.programs ?? []).flatMap((p) => p.includes ?? [])
+    const items = enrichedPrograms.flatMap((p) => p.includes ?? [])
     return Array.from(new Set(items.filter((x) => x.trim().length > 0)))
-  }, [pkg?.programs])
+  }, [enrichedPrograms])
 
   const excludes = useMemo(() => {
-    const items = (pkg?.programs ?? []).flatMap((p) => p.excludes ?? [])
+    const items = enrichedPrograms.flatMap((p) => p.excludes ?? [])
     return Array.from(new Set(items.filter((x) => x.trim().length > 0)))
-  }, [pkg?.programs])
+  }, [enrichedPrograms])
 
   if (isLoading) {
     return (
@@ -131,7 +147,7 @@ export function PackageDetailsContent({
   const currency = formatCurrency(pkg.currencyName)
   const displayPrice =
     pkg.priceAfterDiscount > 0 ? pkg.priceAfterDiscount : pkg.price
-  const separateTotal = (pkg.programs ?? []).reduce(
+  const separateTotal = enrichedPrograms.reduce(
     (sum, item) => sum + (item.price || 0),
     0
   )
@@ -190,8 +206,8 @@ export function PackageDetailsContent({
               </span>
             )}
             <span className="inline-flex items-center rounded-full bg-[#E5F2C5] px-3.5 py-1.5">
-              {pkg.programs?.length ?? 0}{' '}
-              {pkg.programs?.length === 1
+              {enrichedPrograms.length}{' '}
+              {enrichedPrograms.length === 1
                 ? t.packageDetails.programSingular
                 : t.packageDetails.programsPlural}{' '}
               {t.packageDetails.includedSuffix}
@@ -253,13 +269,14 @@ export function PackageDetailsContent({
                 {t.packageDetails.programsIncludedHeading}
               </h2>
 
-              {pkg.programs && pkg.programs.length > 0 ? (
+              {enrichedPrograms.length > 0 ? (
                 <>
                   <div className="mt-5 space-y-3.5">
-                    {pkg.programs.map((program, index) => {
+                    {enrichedPrograms.map((program, index) => {
                       const imgSrc = resolveMediaUrl(
                         program.images?.[0]?.imageUrl
                       )
+                      const programIconSrc = resolveProgramIconSrc(program.icon)
                       return (
                         <div
                           key={program.id}
@@ -281,8 +298,22 @@ export function PackageDetailsContent({
                               )}
                             </div>
                             <div>
-                              <p className="text-[10.5px] font-semibold tracking-[0.16em] text-[#267D32] uppercase">
-                                {t.packageDetails.stepLabel} {index + 1}
+                              <p className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.16em] text-[#267D32] uppercase">
+                                {programIconSrc && (
+                                  <Image
+                                    src={programIconSrc}
+                                    alt=""
+                                    width={14}
+                                    height={14}
+                                    unoptimized={/^https?:\/\//i.test(
+                                      programIconSrc
+                                    )}
+                                    className="h-3.5 w-3.5 shrink-0 object-contain"
+                                  />
+                                )}
+                                <span>
+                                  {t.packageDetails.stepLabel} {index + 1}
+                                </span>
                               </p>
                               <h3 className="mt-0.5 font-serif text-xl font-medium text-[#1A3419]">
                                 {program.name}
@@ -485,9 +516,9 @@ export function PackageDetailsContent({
               priceAfterDiscount={pkg.priceAfterDiscount}
               local={local}
             />
-            
+
           </div>
-          
+
         </div>
       </div>
     </div>

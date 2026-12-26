@@ -2,12 +2,20 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
-import { FiEdit2, FiImage, FiPlus, FiTrash2 } from 'react-icons/fi'
+import {
+  FiArrowDown,
+  FiArrowUp,
+  FiEdit2,
+  FiImage,
+  FiPlus,
+  FiTrash2,
+} from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import {
   useDeleteHeroImage,
   useHeroImages,
+  useReorderHeroImages,
   type HeroImage,
 } from '@/features/hero-images'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
@@ -17,6 +25,7 @@ export function HeroImagesList() {
   const [locale, setLocale] = useState('en')
   const { data, isLoading } = useHeroImages({ acceptLanguage: locale })
   const deleteMutation = useDeleteHeroImage()
+  const reorderMutation = useReorderHeroImages()
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<HeroImage | null>(null)
@@ -24,6 +33,29 @@ export function HeroImagesList() {
   const items = [...(data?.data ?? [])].sort(
     (a, b) => a.displayOrder - b.displayOrder
   )
+
+  const handleMove = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction
+    if (targetIndex < 0 || targetIndex >= items.length) return
+
+    const reordered = [...items]
+    const [moved] = reordered.splice(index, 1)
+    reordered.splice(targetIndex, 0, moved)
+
+    reorderMutation.mutate(
+      {
+        imageOrders: reordered.map((entry, idx) => ({
+          imageId: entry.id,
+          record: idx + 1,
+        })),
+      },
+      {
+        onSuccess: () => {
+          toast.success('Hero image order updated', { position: 'top-center' })
+        },
+      }
+    )
+  }
 
   const handleDelete = (item: HeroImage) => {
     if (!window.confirm(`Delete hero image "${item.title || item.id}"?`)) return
@@ -65,7 +97,7 @@ export function HeroImagesList() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const src = resolveMediaUrl(item.imageUrl)
             return (
               <article
@@ -98,27 +130,53 @@ export function HeroImagesList() {
                     {item.description || 'No description'}
                   </p>
 
-                  <div className="mt-4 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingItem(item)
-                        setDrawerOpen(true)
-                      }}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1A3419]/15 px-3 text-xs font-medium text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
-                    >
-                      <FiEdit2 size={13} />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item)}
-                      disabled={deleteMutation.isPending}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
-                    >
-                      <FiTrash2 size={13} />
-                      <span>Delete</span>
-                    </button>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleMove(index, -1)}
+                        disabled={index === 0 || reorderMutation.isPending}
+                        aria-label="Move hero image earlier"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32] disabled:opacity-40"
+                      >
+                        <FiArrowUp size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMove(index, 1)}
+                        disabled={
+                          index === items.length - 1 ||
+                          reorderMutation.isPending
+                        }
+                        aria-label="Move hero image later"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32] disabled:opacity-40"
+                      >
+                        <FiArrowDown size={13} />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingItem(item)
+                          setDrawerOpen(true)
+                        }}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1A3419]/15 px-3 text-xs font-medium text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
+                      >
+                        <FiEdit2 size={13} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item)}
+                        disabled={deleteMutation.isPending}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        <FiTrash2 size={13} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>

@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useState } from 'react'
 import {
   FiEdit2,
@@ -16,6 +17,7 @@ import {
   useReactivateProgram,
   type Program,
 } from '@/features/programs'
+import { resolveProgramIconSrc } from '@/shared/constants/programIcons'
 import { ProgramFAQs } from '../ProgramFAQs/ProgramFAQs'
 import { ProgramForm } from '../ProgramForm/ProgramForm'
 import { ProgramImages } from '../ProgramImages/ProgramImages'
@@ -23,6 +25,8 @@ import { ProgramImages } from '../ProgramImages/ProgramImages'
 export function ProgramsTable() {
   const [locale, setLocale] = useState('en')
   const { data, isLoading } = usePrograms({
+    PageNumber: 1,
+    PageSize: 100,
     includeInactive: true,
     acceptLanguage: locale,
   })
@@ -93,73 +97,91 @@ export function ProgramsTable() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1A3419]/8">
-                {programs.map((program) => (
-                  <tr key={program.id} className="hover:bg-[#F8F8EF]/60">
-                    <td className="px-5 py-3.5 font-medium">{program.name}</td>
-                    <td className="px-5 py-3.5 text-[#1A3419]/75">
-                      {program.categoryName || '—'}
-                    </td>
-                    <td className="px-5 py-3.5 font-semibold">
-                      {program.currencyName} {program.price}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          program.isActive
+                {programs.map((program) => {
+                  const iconSrc = resolveProgramIconSrc(program.icon)
+                  return (
+                    <tr key={program.id} className="hover:bg-[#F8F8EF]/60">
+                      <td className="px-5 py-3.5 font-medium">
+                        <div className="flex items-center gap-2.5">
+                          {iconSrc && (
+                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5F2C5]/75">
+                              <Image
+                                src={iconSrc}
+                                alt=""
+                                width={18}
+                                height={18}
+                                unoptimized={/^https?:\/\//i.test(iconSrc)}
+                                className="h-[18px] w-[18px] object-contain"
+                              />
+                            </span>
+                          )}
+                          <span>{program.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5 text-[#1A3419]/75">
+                        {program.categoryName || '—'}
+                      </td>
+                      <td className="px-5 py-3.5 font-semibold">
+                        {program.currencyName} {program.price}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${program.isActive
                             ? 'bg-[#E5F2C5] text-[#1A3419]'
                             : 'bg-gray-100 text-gray-600'
-                        }`}
-                      >
-                        {program.isActive ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedProgram(program)
-                            setImagesOpen(true)
-                          }}
-                          aria-label={`Images for ${program.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                            }`}
                         >
-                          <FiImage size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedProgram(program)
-                            setFaqsOpen(true)
-                          }}
-                          aria-label={`FAQs for ${program.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
-                        >
-                          <FiHelpCircle size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedProgram(program)
-                            setFormOpen(true)
-                          }}
-                          aria-label={`Edit ${program.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
-                        >
-                          <FiEdit2 size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleStatus(program)}
-                          aria-label={`Toggle ${program.name} status`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
-                        >
-                          <FiPower size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {program.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedProgram(program)
+                              setImagesOpen(true)
+                            }}
+                            aria-label={`Images for ${program.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                          >
+                            <FiImage size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedProgram(program)
+                              setFaqsOpen(true)
+                            }}
+                            aria-label={`FAQs for ${program.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                          >
+                            <FiHelpCircle size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedProgram(program)
+                              setFormOpen(true)
+                            }}
+                            aria-label={`Edit ${program.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                          >
+                            <FiEdit2 size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleStatus(program)}
+                            aria-label={`Toggle ${program.name} status`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                          >
+                            <FiPower size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>

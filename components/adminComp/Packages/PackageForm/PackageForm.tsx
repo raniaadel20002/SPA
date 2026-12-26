@@ -22,6 +22,8 @@ interface PackageFormProps {
 export function PackageForm({ open, pkg, locale, onClose }: PackageFormProps) {
   const isEdit = Boolean(pkg)
   const { data: programsData } = usePrograms({
+    PageNumber: 1,
+    PageSize: 100,
     includeInactive: false,
     acceptLanguage: locale,
   })

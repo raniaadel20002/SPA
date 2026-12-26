@@ -16,6 +16,7 @@ import { PackageBookingSidebar } from '@/components/UserComp/Packages/PackageDet
 import { PackageGallery } from '@/components/UserComp/Packages/PackageDetails/PackageGallery'
 import { useProgram, useProgramFAQs, usePrograms } from '@/features/programs'
 import { useProgramReviewAverage } from '@/features/reviews'
+import { resolveProgramIconSrc } from '@/shared/constants/programIcons'
 import { getTranslations } from '@/shared/i18n'
 import { matchesSlug, parseNumericSlug } from '@/shared/utils/slug'
 import { ProgramReviewsSection } from './ProgramReviewsSection'
@@ -122,6 +123,7 @@ export function ProgramDetailsContent({
   const primaryImage =
     program.images?.find((img) => img.isPrimary)?.imageUrl ||
     program.images?.[0]?.imageUrl
+  const programIconSrc = resolveProgramIconSrc(program.icon)
   const highlights = (program.highlights ?? []).filter(
     (item) => item.trim().length > 0
   )
@@ -162,9 +164,21 @@ export function ProgramDetailsContent({
           transition={{ duration: 0.45, ease: 'easeOut' }}
           className="mt-4"
         >
-          <p className="text-[11px] font-bold tracking-[0.22em] text-[#267D32] uppercase">
-            {(program.categoryName || t.programDetails.defaultCategory).toUpperCase()}{' '}
-            · {t.programDetails.eyebrowLocation}
+          <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] text-[#267D32] uppercase">
+            {programIconSrc && (
+              <Image
+                src={programIconSrc}
+                alt=""
+                width={18}
+                height={18}
+                unoptimized={/^https?:\/\//i.test(programIconSrc)}
+                className="h-[18px] w-[18px] shrink-0 object-contain"
+              />
+            )}
+            <span>
+              {(program.categoryName || t.programDetails.defaultCategory).toUpperCase()}{' '}
+              · {t.programDetails.eyebrowLocation}
+            </span>
           </p>
           <h1 className="mt-2 font-serif text-[40px] leading-[1.08] font-semibold text-[#1A3419] sm:text-[52px] lg:text-[60px]">
             {program.name}

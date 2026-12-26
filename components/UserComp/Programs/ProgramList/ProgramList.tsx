@@ -31,6 +31,8 @@ export function ProgramList({ local = 'en' }: ProgramListProps) {
   })
 
   const { data: programsData, isLoading } = usePrograms({
+    PageNumber: 1,
+    PageSize: 100,
     CategoryId: selectedCategoryId ?? undefined,
     includeInactive: false,
     acceptLanguage: local,

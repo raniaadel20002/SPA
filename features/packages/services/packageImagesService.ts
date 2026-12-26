@@ -58,7 +58,7 @@ export const packageImagesService = {
     id,
     imageId,
   }: SetPrimaryPackageImageDto): Promise<ApiResponse<string>> {
-    const { data } = await apiClient.patch<ApiResponse<string>>(
+    const { data } = await apiClient.put<ApiResponse<string>>(
       PACKAGE_IMAGE_ENDPOINTS.setPrimary(id, imageId)
     )
     return ensureSuccess(data)

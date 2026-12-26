@@ -2,8 +2,9 @@
 
 import { animate, motion, useMotionValue } from 'framer-motion'
 import Image from 'next/image'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { usePackages } from '@/features/packages'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { enrichPackagePrograms, usePackages } from '@/features/packages'
+import { usePrograms } from '@/features/programs'
 import { getTranslations } from '@/shared/i18n'
 import { PackageCard } from './PackageCard'
 
@@ -13,8 +14,26 @@ interface PackagesSectionProps {
 
 export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
   const t = getTranslations(local)
-  const { data, isLoading } = usePackages({ acceptLanguage: local })
-  const packages = data?.data ?? []
+  const { data, isLoading } = usePackages({
+    PageNumber: 1,
+    PageSize: 50,
+    includeInactive: false,
+    acceptLanguage: local,
+  })
+  const { data: programsData } = usePrograms({
+    PageNumber: 1,
+    PageSize: 100,
+    includeInactive: false,
+    acceptLanguage: local,
+  })
+  const packages = useMemo(() => {
+    const rawPackages = data?.data ?? []
+    const allPrograms = programsData?.data ?? []
+    return rawPackages.map((pkg) => ({
+      ...pkg,
+      programs: enrichPackagePrograms(pkg.programs, allPrograms),
+    }))
+  }, [data?.data, programsData?.data])
 
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -145,9 +164,8 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
                   isDraggingRef.current = false
                 })
               }}
-              className={`flex w-max touch-pan-y gap-6 px-5 sm:px-8 lg:px-16 xl:px-[104px] ${
-                canScroll ? 'cursor-grab active:cursor-grabbing' : ''
-              }`}
+              className={`flex w-max touch-pan-y gap-6 px-5 sm:px-8 lg:px-16 xl:px-[104px] ${canScroll ? 'cursor-grab active:cursor-grabbing' : ''
+                }`}
             >
               {packages.map((pkg) => (
                 <PackageCard

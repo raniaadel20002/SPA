@@ -23,6 +23,8 @@ import { PackageImages } from '../PackageImages/PackageImages'
 export function PackagesTable() {
   const [locale, setLocale] = useState('en')
   const { data, isLoading } = usePackages({
+    PageNumber: 1,
+    PageSize: 100,
     includeInactive: true,
     acceptLanguage: locale,
   })

@@ -16,6 +16,10 @@ import {
   matchProgramIconOption,
   PROGRAM_ICON_OPTIONS,
 } from '@/shared/constants/programIcons'
+import {
+  linesToLocalizedList,
+  ProgramListInputs,
+} from './ProgramListInputs'
 
 interface ProgramFormProps {
   open: boolean
@@ -51,12 +55,29 @@ export function ProgramForm({
     program?.durationValueMinutes ?? '60'
   )
   const [categoryId, setCategoryId] = useState(
-    String(program?.categoryId ?? categories[0]?.id ?? '')
+    program?.categoryId ? String(program.categoryId) : ''
   )
+  const [highlightsText, setHighlightsText] = useState(
+    (program?.highlights ?? []).join('\n')
+  )
+  const [includesText, setIncludesText] = useState(
+    (program?.includes ?? []).join('\n')
+  )
+  const [excludesText, setExcludesText] = useState(
+    (program?.excludes ?? []).join('\n')
+  )
+
+  const resolvedCategoryId = categoryId || String(categories[0]?.id ?? '')
 
   const createMutation = useCreateProgram()
   const updateMutation = useUpdateProgram()
   const isPending = createMutation.isPending || updateMutation.isPending
+
+  const normalizeTimeFrom = (raw: string): string => {
+    const trimmed = raw.trim()
+    if (/^\d{2}:\d{2}$/.test(trimmed)) return `${trimmed}:00`
+    return trimmed
+  }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -65,13 +86,13 @@ export function ProgramForm({
       name,
       description,
       icon: icon.trim(),
-      timeFrom: timeFrom.trim(),
+      timeFrom: normalizeTimeFrom(timeFrom),
       price: Number(price) || 0,
       durationValueMinutes: duration.trim(),
-      categoryId: Number(categoryId) || (categories[0]?.id ?? 0),
-      highlights: (program?.highlights ?? []).map((en) => ({ en })),
-      includes: (program?.includes ?? []).map((en) => ({ en })),
-      excludes: (program?.excludes ?? []).map((en) => ({ en })),
+      categoryId: Number(resolvedCategoryId) || (categories[0]?.id ?? 0),
+      highlights: linesToLocalizedList(highlightsText),
+      includes: linesToLocalizedList(includesText),
+      excludes: linesToLocalizedList(excludesText),
     }
 
     if (isEdit && program) {
@@ -117,7 +138,7 @@ export function ProgramForm({
             </label>
             <select
               required
-              value={categoryId}
+              value={resolvedCategoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3 text-sm focus:border-[#267D32] focus:outline-none"
             >
@@ -233,6 +254,15 @@ export function ProgramForm({
             </p>
           )}
         </div>
+
+        <ProgramListInputs
+          highlights={highlightsText}
+          includes={includesText}
+          excludes={excludesText}
+          onHighlightsChange={setHighlightsText}
+          onIncludesChange={setIncludesText}
+          onExcludesChange={setExcludesText}
+        />
 
         <div className="flex items-center justify-end gap-3 border-t border-[#1A3419]/10 pt-5">
           <button
