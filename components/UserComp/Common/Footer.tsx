@@ -206,7 +206,7 @@ export function Footer({ local = 'en' }: FooterProps) {
         </div>
 
         <div className="mt-12 border-t border-[#BDE64A]/35 pt-6">
-          <div className="flex flex-col items-center justify-between gap-4 text-[12.5px] text-white sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-4 text-[11.5px] text-white sm:flex-row">
             {copyright ? <p>{copyright}</p> : <span />}
 
             <Image
@@ -237,7 +237,7 @@ export function Footer({ local = 'en' }: FooterProps) {
                 href="https://tech-gear.net/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className=" transition-colors hover:text-[#BDE64A]"
+                className=" transition-colors font-extrabold hover:text-[#BDE64A]"
               >
                 Tech Gear Solutions
               </a>

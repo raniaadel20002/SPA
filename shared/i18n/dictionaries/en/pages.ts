@@ -91,7 +91,7 @@ export const enPages: Pick<
     rateStarsPrefix: 'Rate',
     rateStarsSuffix: 'stars',
     commentPlaceholderPackage: 'Share your experience with this package *',
-    commentPlaceholderProgram: 'Share your experience with this treatment *',
+    commentPlaceholderProgram: 'Share your experience with this program *',
     submitting: 'Submitting...',
     submitReview: 'Submit Review',
     validationMissing: 'Please fill in your name and review comment.',
