@@ -64,24 +64,21 @@ export function GallerySection({ local = 'en' }: GallerySectionProps) {
 
   const galleryPhotos = useMemo(() => {
     const items = data?.data ?? []
-    const ordered = [...items].sort(
-      (a, b) => Number(b.isFeatured) - Number(a.isFeatured)
-    )
 
-    return ordered
-      .map((item, index) => {
-        const src = resolveMediaUrl(item.imageUrl)
-        if (!src) return null
-        return {
-          id: item.id,
-          src,
-          alt:
-            t.gallerySection.tileAlts[index] ??
-            `${t.galleryPage.imageAltPrefix} ${index + 1}`,
-        }
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null)
+    return items
+      .filter((item) => item.isFeatured === true)
+      .map((item) => ({
+        id: item.id,
+        src: resolveMediaUrl(item.imageUrl),
+      }))
+      .filter((item): item is { id: number; src: string } => Boolean(item.src))
       .slice(0, 5)
+      .map((item, index) => ({
+        ...item,
+        alt:
+          t.gallerySection.tileAlts[index] ??
+          `${t.galleryPage.imageAltPrefix} ${index + 1}`,
+      }))
   }, [data, t.galleryPage.imageAltPrefix, t.gallerySection.tileAlts])
 
   const galleryHref = `/${local}/gallery`

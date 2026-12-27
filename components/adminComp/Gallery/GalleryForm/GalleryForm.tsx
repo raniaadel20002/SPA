@@ -1,9 +1,17 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { AdminDrawer } from '@/components/adminComp/Common/AdminDrawer'
-import { useAddGalleryImage } from '@/features/gallery'
+import {
+  countFeaturedGalleryImages,
+  FEATURED_GALLERY_LIMIT_MESSAGE,
+  MAX_FEATURED_GALLERY_IMAGES,
+  useAddGalleryImage,
+  useGalleryImages,
+} from '@/features/gallery'
+
+const FEATURED_LIMIT_TOAST_ID = 'featured-gallery-limit'
 
 interface GalleryFormProps {
   open: boolean
@@ -13,14 +21,64 @@ interface GalleryFormProps {
 export function GalleryForm({ open, onClose }: GalleryFormProps) {
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [isFeatured, setIsFeatured] = useState(false)
+  const hasShownLimitToastRef = useRef(false)
+  const { data: galleryData, isLoading: isGalleryLoading } = useGalleryImages()
   const addMutation = useAddGalleryImage()
+
+  const featuredCount = countFeaturedGalleryImages(galleryData?.data)
+  const isAtFeaturedLimit = featuredCount >= MAX_FEATURED_GALLERY_IMAGES
+  const exceedsFeaturedLimit = isFeatured && isAtFeaturedLimit
+
+  useEffect(() => {
+    if (!exceedsFeaturedLimit) {
+      hasShownLimitToastRef.current = false
+    }
+  }, [exceedsFeaturedLimit])
+
+  const showFeaturedLimitToastOnce = () => {
+    if (hasShownLimitToastRef.current) return
+    hasShownLimitToastRef.current = true
+    toast.error(FEATURED_GALLERY_LIMIT_MESSAGE, {
+      id: FEATURED_LIMIT_TOAST_ID,
+      position: 'top-center',
+    })
+  }
+
+  const handleFeaturedChange = (checked: boolean) => {
+    setIsFeatured(checked)
+    if (!checked) {
+      hasShownLimitToastRef.current = false
+      toast.dismiss(FEATURED_LIMIT_TOAST_ID)
+      return
+    }
+    if (isAtFeaturedLimit) {
+      showFeaturedLimitToastOnce()
+    }
+  }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
+    if (isFeatured && !galleryData) {
+      toast.error(
+        isGalleryLoading
+          ? 'Please wait while featured gallery count loads.'
+          : 'Unable to verify featured image count. Please try again.',
+        { id: 'featured-gallery-check', position: 'top-center' }
+      )
+      return
+    }
+
+    if (exceedsFeaturedLimit) {
+      showFeaturedLimitToastOnce()
+      return
+    }
+
     if (!imageFile) {
       toast.error('Please select an image file.', { position: 'top-center' })
       return
     }
+
     addMutation.mutate(
       { imageFile, isFeatured },
       {
@@ -52,15 +110,32 @@ export function GalleryForm({ open, onClose }: GalleryFormProps) {
           />
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[#1A3419]">
-          <input
-            type="checkbox"
-            checked={isFeatured}
-            onChange={(e) => setIsFeatured(e.target.checked)}
-            className="accent-[#267D32]"
-          />
-          <span>Feature on homepage mosaic</span>
-        </label>
+        <div className="space-y-2">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[#1A3419]">
+            <input
+              type="checkbox"
+              checked={isFeatured}
+              aria-invalid={exceedsFeaturedLimit}
+              onChange={(e) => handleFeaturedChange(e.target.checked)}
+              className="accent-[#267D32]"
+            />
+            <span>Feature on homepage mosaic</span>
+          </label>
+
+          <p className="text-xs text-[#1A3419]/65">
+            Featured on Home: {featuredCount} / {MAX_FEATURED_GALLERY_IMAGES}
+            {isAtFeaturedLimit ? ' (maximum reached)' : ''}
+          </p>
+
+          {exceedsFeaturedLimit && (
+            <p
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+            >
+              {FEATURED_GALLERY_LIMIT_MESSAGE}
+            </p>
+          )}
+        </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-[#1A3419]/10 pt-5">
           <button

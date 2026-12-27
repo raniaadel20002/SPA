@@ -6,6 +6,8 @@ import { FiImage, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import {
+  countFeaturedGalleryImages,
+  MAX_FEATURED_GALLERY_IMAGES,
   useDeleteGalleryImage,
   useGalleryImages,
   type GalleryImage,
@@ -19,6 +21,7 @@ export function GalleryGrid() {
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   const images = data?.data ?? []
+  const featuredCount = countFeaturedGalleryImages(images)
 
   const handleDelete = (item: GalleryImage) => {
     if (!window.confirm(`Delete gallery image #${item.id}?`)) return
@@ -31,7 +34,11 @@ export function GalleryGrid() {
 
   return (
     <AdminShell title="Gallery" subtitle="Manage spa gallery photos">
-      <div className="mb-5 flex justify-end">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <span className="inline-flex items-center rounded-full bg-[#E5F2C5]/75 px-3.5 py-1.5 text-xs font-semibold text-[#1A3419]">
+          Featured on Home: {featuredCount} / {MAX_FEATURED_GALLERY_IMAGES}
+        </span>
+
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
