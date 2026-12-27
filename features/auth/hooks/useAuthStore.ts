@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AuthTokens } from '@/features/auth/types'
+import { extractTokenIdentity } from '@/features/auth/utils/roles'
 
 interface AuthState {
   accessToken: string | null
@@ -12,6 +13,7 @@ interface AuthState {
   sessionExpiredMessage: string | null
   setSession: (tokens: AuthTokens) => void
   setAccessToken: (accessToken: string) => void
+  setRole: (role: string | null) => void
   clearSession: () => void
   expireSession: (message?: string) => void
   acknowledgeSessionExpired: () => void
@@ -32,15 +34,23 @@ export const useAuthStore = create<AuthState>()(
         set({
           accessToken: tokens.accessToken,
           refreshToken: tokens.refreshToken,
-          role: tokens.role,
+          role:
+            tokens.role?.trim() ||
+            extractTokenIdentity(tokens.accessToken).role ||
+            null,
           sessionExpired: false,
           sessionExpiredMessage: null,
         }),
       setAccessToken: (accessToken) =>
-        set({
+        set((state) => ({
           accessToken,
+          role: extractTokenIdentity(accessToken).role ?? state.role,
           sessionExpired: false,
           sessionExpiredMessage: null,
+        })),
+      setRole: (role) =>
+        set({
+          role: role?.trim() || null,
         }),
       clearSession: () =>
         set({

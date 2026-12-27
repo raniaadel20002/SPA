@@ -16,6 +16,7 @@ export type {
   PackageFAQ,
   PackageMediaImage,
   PackageProgram,
+  ReorderPackageDto,
   SetPrimaryPackageImageDto,
   UpdatePackageDto,
   UpdatePackageFAQDto,

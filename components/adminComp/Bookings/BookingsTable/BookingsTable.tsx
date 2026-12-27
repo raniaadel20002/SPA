@@ -5,6 +5,12 @@ import { FiCheck, FiCheckCircle, FiEye, FiSearch, FiTrash2 } from 'react-icons/f
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import {
+  BOOKING_FLOW_NOTE,
+  canConfirmBooking,
+  canFinishBooking,
+  getBookingStatusInfo,
+  getConfirmDisabledReason,
+  getFinishDisabledReason,
   useBookings,
   useConfirmBooking,
   useDeleteBooking,
@@ -19,10 +25,10 @@ const STATUS_OPTIONS: ReadonlyArray<{
   value: '' | BookingStatusFilter
 }> = [
   { label: 'All Statuses', value: '' },
-  { label: 'Status 0 (Pending)', value: 0 },
-  { label: 'Status 1 (Confirmed)', value: 1 },
-  { label: 'Status 2 (Finished)', value: 2 },
-  { label: 'Status 3 (Cancelled)', value: 3 },
+  { label: 'Pending', value: 0 },
+  { label: 'Confirmed (Awaiting Arrival, No Payment)', value: 1 },
+  { label: 'Finished (Delivered & Paid)', value: 2 },
+  { label: 'Cancelled', value: 3 },
 ]
 
 export function BookingsTable() {
@@ -42,6 +48,45 @@ export function BookingsTable() {
   const deleteMutation = useDeleteBooking()
 
   const bookings = data?.data ?? []
+  const activeBooking = selectedBooking
+    ? (bookings.find((item) => item.id === selectedBooking.id) ?? selectedBooking)
+    : null
+  const isTransitionPending =
+    confirmMutation.isPending || finishMutation.isPending
+
+  const handleConfirm = (booking: Booking) => {
+    if (!canConfirmBooking(booking.status)) {
+      toast.error(
+        getConfirmDisabledReason(booking.status) ??
+          'Only Pending bookings can be Confirmed.',
+        { position: 'top-center' }
+      )
+      return
+    }
+    confirmMutation.mutate(booking.id, {
+      onSuccess: () =>
+        toast.success('Booking confirmed (awaiting arrival, no payment)', {
+          position: 'top-center',
+        }),
+    })
+  }
+
+  const handleFinish = (booking: Booking) => {
+    if (!canFinishBooking(booking.status)) {
+      toast.error(
+        getFinishDisabledReason(booking.status) ??
+          'Only Pending or Confirmed bookings can be Finished.',
+        { position: 'top-center' }
+      )
+      return
+    }
+    finishMutation.mutate(booking.id, {
+      onSuccess: () =>
+        toast.success('Booking finished (service delivered and paid)', {
+          position: 'top-center',
+        }),
+    })
+  }
 
   const handleDelete = (booking: Booking) => {
     if (
@@ -60,8 +105,12 @@ export function BookingsTable() {
   return (
     <AdminShell
       title="Bookings"
-      subtitle="View, confirm, finish, or delete guest bookings"
+      subtitle="Forward-only status flow: Pending -> Confirmed (awaiting arrival, no payment) -> Finished (delivered & paid)"
     >
+      <div className="mb-4 rounded-xl border border-[#1A3419]/10 bg-[#F6F3EC] px-4 py-2.5 text-xs text-[#1A3419]/80">
+        {BOOKING_FLOW_NOTE}
+      </div>
+
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="relative min-w-[240px] flex-1">
           <FiSearch
@@ -120,95 +169,105 @@ export function BookingsTable() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1A3419]/8">
-                {bookings.map((booking) => (
-                  <tr key={booking.id} className="hover:bg-[#F8F8EF]/60">
-                    <td className="px-5 py-3.5">
-                      <p className="font-medium">
-                        {booking.firstName} {booking.lastName}
-                      </p>
-                      <p className="text-xs text-[#1A3419]/65">
-                        {booking.phone}
-                      </p>
-                    </td>
-                    <td className="px-5 py-3.5 text-[#1A3419]/75">
-                      {booking.hotelName}
-                      {booking.roomNo ? ` (${booking.roomNo})` : ''}
-                    </td>
-                    <td className="px-5 py-3.5 text-[#1A3419]/75">
-                      {booking.bookingDate}
-                    </td>
-                    <td className="px-5 py-3.5 font-semibold">
-                      € {booking.totalPrice}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span className="rounded-full bg-[#E5F2C5] px-2.5 py-0.5 text-xs font-semibold text-[#1A3419]">
-                        {booking.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedBooking(booking)}
-                          aria-label={`View booking ${booking.id}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
-                        >
-                          <FiEye size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            confirmMutation.mutate(booking.id, {
-                              onSuccess: () =>
-                                toast.success('Booking confirmed', {
-                                  position: 'top-center',
-                                }),
-                            })
-                          }
-                          aria-label={`Confirm booking ${booking.id}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#267D32] hover:bg-[#E5F2C5]"
-                        >
-                          <FiCheck size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            finishMutation.mutate(booking.id, {
-                              onSuccess: () =>
-                                toast.success('Booking finished', {
-                                  position: 'top-center',
-                                }),
-                            })
-                          }
-                          aria-label={`Finish booking ${booking.id}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:bg-[#E5F2C5]"
-                        >
-                          <FiCheckCircle size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(booking)}
-                          disabled={deleteMutation.isPending}
-                          aria-label={`Delete booking ${booking.id}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          <FiTrash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {bookings.map((booking) => {
+                  const statusInfo = getBookingStatusInfo(booking.status)
+                  const allowConfirm = canConfirmBooking(booking.status)
+                  const allowFinish = canFinishBooking(booking.status)
+
+                  return (
+                    <tr key={booking.id} className="hover:bg-[#F8F8EF]/60">
+                      <td className="px-5 py-3.5">
+                        <p className="font-medium">
+                          {booking.firstName} {booking.lastName}
+                        </p>
+                        <p className="text-xs text-[#1A3419]/65">
+                          {booking.phone}
+                        </p>
+                      </td>
+                      <td className="px-5 py-3.5 text-[#1A3419]/75">
+                        {booking.hotelName}
+                        {booking.roomNo ? ` (${booking.roomNo})` : ''}
+                      </td>
+                      <td className="px-5 py-3.5 text-[#1A3419]/75">
+                        {booking.bookingDate}
+                      </td>
+                      <td className="px-5 py-3.5 font-semibold">
+                        € {booking.totalPrice}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex flex-col items-start gap-1">
+                          <span
+                            title={statusInfo.description}
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusInfo.badgeClass}`}
+                          >
+                            {statusInfo.label}
+                          </span>
+                          <span className="text-[11px] leading-snug text-[#1A3419]/60">
+                            {statusInfo.description}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedBooking(booking)}
+                            aria-label={`View booking ${booking.id}`}
+                            title="View booking details"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                          >
+                            <FiEye size={14} />
+                          </button>
+                          {allowConfirm && (
+                            <button
+                              type="button"
+                              onClick={() => handleConfirm(booking)}
+                              disabled={isTransitionPending}
+                              aria-label={`Confirm booking ${booking.id}`}
+                              title="Confirm booking (accepted, awaiting arrival, no payment)"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#267D32] hover:bg-[#E5F2C5] disabled:opacity-50"
+                            >
+                              <FiCheck size={14} />
+                            </button>
+                          )}
+                          {allowFinish && (
+                            <button
+                              type="button"
+                              onClick={() => handleFinish(booking)}
+                              disabled={isTransitionPending}
+                              aria-label={`Finish booking ${booking.id}`}
+                              title="Finish booking (service delivered and payment collected)"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:bg-[#E5F2C5] disabled:opacity-50"
+                            >
+                              <FiCheckCircle size={14} />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(booking)}
+                            disabled={deleteMutation.isPending}
+                            aria-label={`Delete booking ${booking.id}`}
+                            title="Delete booking"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <FiTrash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
         )}
       </div>
 
-      {selectedBooking && (
+      {activeBooking && (
         <BookingDetails
-          key={selectedBooking.id}
-          open={Boolean(selectedBooking)}
-          booking={selectedBooking}
+          key={activeBooking.id}
+          open={Boolean(activeBooking)}
+          booking={activeBooking}
           onClose={() => setSelectedBooking(null)}
         />
       )}

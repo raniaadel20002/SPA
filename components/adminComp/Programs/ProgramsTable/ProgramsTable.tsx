@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   FiEdit2,
   FiHelpCircle,
@@ -11,13 +11,19 @@ import {
 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
+import { DisplayOrderControl } from '@/components/adminComp/Common/DisplayOrderControl'
 import {
   useDeactivateProgram,
   usePrograms,
   useReactivateProgram,
+  useReorderProgram,
   type Program,
 } from '@/features/programs'
 import { resolveProgramIconSrc } from '@/shared/constants/programIcons'
+import {
+  getNextDisplayOrder,
+  sortByDisplayOrder,
+} from '@/shared/utils/displayOrder'
 import { ProgramFAQs } from '../ProgramFAQs/ProgramFAQs'
 import { ProgramForm } from '../ProgramForm/ProgramForm'
 import { ProgramImages } from '../ProgramImages/ProgramImages'
@@ -32,13 +38,41 @@ export function ProgramsTable() {
   })
   const deactivateMutation = useDeactivateProgram()
   const reactivateMutation = useReactivateProgram()
+  const reorderMutation = useReorderProgram()
 
   const [formOpen, setFormOpen] = useState(false)
   const [imagesOpen, setImagesOpen] = useState(false)
   const [faqsOpen, setFaqsOpen] = useState(false)
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null)
+  const [reorderingId, setReorderingId] = useState<number | null>(null)
 
-  const programs = data?.data ?? []
+  const programs = useMemo(
+    () => sortByDisplayOrder(data?.data ?? []),
+    [data?.data]
+  )
+  const nextDisplayOrder = useMemo(
+    () => getNextDisplayOrder(programs),
+    [programs]
+  )
+
+  const handleSaveOrder = (program: Program, nextOrder: number) => {
+    setReorderingId(program.id)
+    reorderMutation.mutate(
+      {
+        id: program.id,
+        displayOrder: nextOrder,
+        acceptLanguage: locale,
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Order updated for ${program.name}`, {
+            position: 'top-center',
+          })
+        },
+        onSettled: () => setReorderingId(null),
+      }
+    )
+  }
 
   const toggleStatus = (program: Program) => {
     if (program.isActive) {
@@ -89,6 +123,7 @@ export function ProgramsTable() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#1A3419]/10 bg-[#F6F3EC] text-[11px] font-semibold tracking-wider text-[#1A3419]/70 uppercase">
                 <tr>
+                  <th className="px-5 py-3.5">Order</th>
                   <th className="px-5 py-3.5">Name</th>
                   <th className="px-5 py-3.5">Category</th>
                   <th className="px-5 py-3.5">Price</th>
@@ -101,6 +136,21 @@ export function ProgramsTable() {
                   const iconSrc = resolveProgramIconSrc(program.icon)
                   return (
                     <tr key={program.id} className="hover:bg-[#F8F8EF]/60">
+                      <td className="px-5 py-3.5">
+                        <DisplayOrderControl
+                          key={`${program.id}-${program.displayOrder}`}
+                          itemLabel={program.name}
+                          displayOrder={program.displayOrder}
+                          disabled={reorderMutation.isPending}
+                          isSaving={
+                            reorderMutation.isPending &&
+                            reorderingId === program.id
+                          }
+                          onSave={(nextOrder) =>
+                            handleSaveOrder(program, nextOrder)
+                          }
+                        />
+                      </td>
                       <td className="px-5 py-3.5 font-medium">
                         <div className="flex items-center gap-2.5">
                           {iconSrc && (
@@ -194,6 +244,7 @@ export function ProgramsTable() {
           open={formOpen}
           program={selectedProgram}
           locale={locale}
+          nextDisplayOrder={nextDisplayOrder}
           onClose={() => setFormOpen(false)}
         />
       )}

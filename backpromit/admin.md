@@ -40,7 +40,7 @@ Schema
       "phone": "string",
       "nationality": "string",
       "notes": "string",
-      "createdAt": "2026-12-24T11:51:27.324Z"
+      "createdAt": "2026-12-27T14:06:08.057Z"
     }
   ]
 }
@@ -145,7 +145,7 @@ Schema
     "phone": "string",
     "nationality": "string",
     "notes": "string",
-    "createdAt": "2026-12-24T11:51:27.330Z"
+    "createdAt": "2026-12-27T14:06:07.931Z"
   }
 }
 No links
@@ -338,7 +338,7 @@ Schema
     "phone": "string",
     "nationality": "string",
     "notes": "string",
-    "createdAt": "2026-12-24T11:51:27.347Z"
+    "createdAt": "2026-12-27T14:06:07.937Z"
   }
 }
 No links
@@ -426,6 +426,198 @@ Schema
   "success": true,
   "message": "string",
   "data": "string"
+}
+No links
+400	
+Bad Request
+
+Media type
+
+text/plain
+Example Value
+Schema
+{
+  "type": "string",
+  "title": "string",
+  "status": 0,
+  "detail": "string",
+  "instance": "string",
+  "additionalProp1": "string",
+  "additionalProp2": "string",
+  "additionalProp3": "string"
+}
+No links
+401	
+Unauthorized
+
+Media type
+
+text/plain
+Example Value
+Schema
+{
+  "type": "string",
+  "title": "string",
+  "status": 0,
+  "detail": "string",
+  "instance": "string",
+  "additionalProp1": "string",
+  "additionalProp2": "string",
+  "additionalProp3": "string"
+}
+No links
+404	
+Not Found
+
+Media type
+
+text/plain
+Example Value
+Schema
+{
+  "type": "string",
+  "title": "string",
+  "status": 0,
+  "detail": "string",
+  "instance": "string",
+  "additionalProp1": "string",
+  "additionalProp2": "string",
+  "additionalProp3": "string"
+}
+No links
+
+PUT
+/api/Admins/{id}/demote-to-admin
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int32)
+(path)
+id
+Responses
+Code	Description	Links
+200	
+OK
+
+Media type
+
+text/plain
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "firstName": "string",
+    "lastName": "string",
+    "email": "string",
+    "role": "string",
+    "phone": "string",
+    "nationality": "string",
+    "notes": "string",
+    "createdAt": "2026-12-27T14:06:07.942Z"
+  }
+}
+No links
+400	
+Bad Request
+
+Media type
+
+text/plain
+Example Value
+Schema
+{
+  "type": "string",
+  "title": "string",
+  "status": 0,
+  "detail": "string",
+  "instance": "string",
+  "additionalProp1": "string",
+  "additionalProp2": "string",
+  "additionalProp3": "string"
+}
+No links
+401	
+Unauthorized
+
+Media type
+
+text/plain
+Example Value
+Schema
+{
+  "type": "string",
+  "title": "string",
+  "status": 0,
+  "detail": "string",
+  "instance": "string",
+  "additionalProp1": "string",
+  "additionalProp2": "string",
+  "additionalProp3": "string"
+}
+No links
+404	
+Not Found
+
+Media type
+
+text/plain
+Example Value
+Schema
+{
+  "type": "string",
+  "title": "string",
+  "status": 0,
+  "detail": "string",
+  "instance": "string",
+  "additionalProp1": "string",
+  "additionalProp2": "string",
+  "additionalProp3": "string"
+}
+No links
+
+PUT
+/api/Admins/{id}/promote-to-super-admin
+
+
+Parameters
+Try it out
+Name	Description
+id *
+integer($int32)
+(path)
+id
+Responses
+Code	Description	Links
+200	
+OK
+
+Media type
+
+text/plain
+Controls Accept header.
+Example Value
+Schema
+{
+  "success": true,
+  "message": "string",
+  "data": {
+    "id": 0,
+    "firstName": "string",
+    "lastName": "string",
+    "email": "string",
+    "role": "string",
+    "phone": "string",
+    "nationality": "string",
+    "notes": "string",
+    "createdAt": "2026-12-27T14:06:07.946Z"
+  }
 }
 No links
 400	

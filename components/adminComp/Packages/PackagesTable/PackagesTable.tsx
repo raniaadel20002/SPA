@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   FiEdit2,
   FiHelpCircle,
@@ -10,12 +10,18 @@ import {
 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
+import { DisplayOrderControl } from '@/components/adminComp/Common/DisplayOrderControl'
 import {
   useDeactivatePackage,
   usePackages,
   useReactivatePackage,
+  useReorderPackage,
   type Package,
 } from '@/features/packages'
+import {
+  getNextDisplayOrder,
+  sortByDisplayOrder,
+} from '@/shared/utils/displayOrder'
 import { PackageFAQs } from '../PackageFAQs/PackageFAQs'
 import { PackageForm } from '../PackageForm/PackageForm'
 import { PackageImages } from '../PackageImages/PackageImages'
@@ -30,12 +36,41 @@ export function PackagesTable() {
   })
   const deactivateMutation = useDeactivatePackage()
   const reactivateMutation = useReactivatePackage()
+  const reorderMutation = useReorderPackage()
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editing, setEditing] = useState<Package | null>(null)
   const [imagesTarget, setImagesTarget] = useState<Package | null>(null)
   const [faqsTarget, setFaqsTarget] = useState<Package | null>(null)
-  const packages = data?.data ?? []
+  const [reorderingId, setReorderingId] = useState<number | null>(null)
+
+  const packages = useMemo(
+    () => sortByDisplayOrder(data?.data ?? []),
+    [data?.data]
+  )
+  const nextDisplayOrder = useMemo(
+    () => getNextDisplayOrder(packages),
+    [packages]
+  )
+
+  const handleSaveOrder = (pkg: Package, nextOrder: number) => {
+    setReorderingId(pkg.id)
+    reorderMutation.mutate(
+      {
+        id: pkg.id,
+        displayOrder: nextOrder,
+        acceptLanguage: locale,
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Order updated for ${pkg.name}`, {
+            position: 'top-center',
+          })
+        },
+        onSettled: () => setReorderingId(null),
+      }
+    )
+  }
 
   const toggleStatus = (pkg: Package) => {
     if (pkg.isActive) {
@@ -86,6 +121,7 @@ export function PackagesTable() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#1A3419]/10 bg-[#F6F3EC] text-[11px] font-semibold tracking-wider text-[#1A3419]/70 uppercase">
                 <tr>
+                  <th className="px-5 py-3.5">Order</th>
                   <th className="px-5 py-3.5">Name</th>
                   <th className="px-5 py-3.5">Programs</th>
                   <th className="px-5 py-3.5">Price</th>
@@ -96,6 +132,18 @@ export function PackagesTable() {
               <tbody className="divide-y divide-[#1A3419]/8">
                 {packages.map((pkg) => (
                   <tr key={pkg.id} className="hover:bg-[#F8F8EF]/60">
+                    <td className="px-5 py-3.5">
+                      <DisplayOrderControl
+                        key={`${pkg.id}-${pkg.displayOrder}`}
+                        itemLabel={pkg.name}
+                        displayOrder={pkg.displayOrder}
+                        disabled={reorderMutation.isPending}
+                        isSaving={
+                          reorderMutation.isPending && reorderingId === pkg.id
+                        }
+                        onSave={(nextOrder) => handleSaveOrder(pkg, nextOrder)}
+                      />
+                    </td>
                     <td className="px-5 py-3.5 font-medium">{pkg.name}</td>
                     <td className="px-5 py-3.5 text-[#1A3419]/75">
                       {pkg.programs?.length ?? 0}
@@ -167,6 +215,7 @@ export function PackagesTable() {
           open={drawerOpen}
           pkg={editing}
           locale={locale}
+          nextDisplayOrder={nextDisplayOrder}
           onClose={() => setDrawerOpen(false)}
         />
       )}

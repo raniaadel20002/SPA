@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { useAuthStore } from '@/features/auth'
+import { toast } from 'sonner'
+import { useAuthStore, useIsSuperAdmin } from '@/features/auth'
 import { AdminHeader } from './AdminHeader'
 import { AdminSidebar } from './AdminSidebar'
 
@@ -12,6 +13,7 @@ interface AdminShellProps {
   subtitle?: string
   locale?: string
   onLocaleChange?: (locale: string) => void
+  requireSuperAdmin?: boolean
   children: ReactNode
 }
 
@@ -20,6 +22,7 @@ export function AdminShell({
   subtitle,
   locale,
   onLocaleChange,
+  requireSuperAdmin = false,
   children,
 }: AdminShellProps) {
   const router = useRouter()
@@ -28,6 +31,7 @@ export function AdminShell({
   const sessionExpiredMessage = useAuthStore(
     (state) => state.sessionExpiredMessage
   )
+  const isSuperAdmin = useIsSuperAdmin()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const hydrated = useSyncExternalStore(
     (onStoreChange) =>
@@ -36,11 +40,21 @@ export function AdminShell({
     () => false
   )
 
+  const isRoleBlocked = hydrated && Boolean(accessToken) && requireSuperAdmin && !isSuperAdmin
+
   useEffect(() => {
     if (hydrated && !accessToken) {
       router.replace('/admin/login')
+      return
     }
-  }, [hydrated, accessToken, router])
+    if (isRoleBlocked) {
+      toast.error('Access denied. Only SuperAdmins can access Admin Management.', {
+        id: 'superadmin-required',
+        position: 'top-center',
+      })
+      router.replace('/admin/dashboard')
+    }
+  }, [hydrated, accessToken, isRoleBlocked, router])
 
   if (!hydrated) {
     return (
@@ -85,7 +99,27 @@ export function AdminShell({
           onLocaleChange={onLocaleChange}
           onOpenSidebar={() => setSidebarOpen(true)}
         />
-        <main className="flex-1 p-5 sm:p-8">{children}</main>
+        <main className="flex-1 p-5 sm:p-8">
+          {isRoleBlocked ? (
+            <div className="mx-auto max-w-md rounded-2xl border border-[#1A3419]/12 bg-white p-6 text-center shadow-sm">
+              <h2 className="font-serif text-2xl font-medium text-[#1A3419]">
+                SuperAdmin Access Required
+              </h2>
+              <p className="mt-2 text-sm text-[#1A3419]/75">
+                Only SuperAdmins can view or manage administrator accounts.
+                Redirecting to the dashboard.
+              </p>
+              <Link
+                href="/admin/dashboard"
+                className="mt-5 inline-flex items-center justify-center rounded-full bg-[#267D32] px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1A3419]"
+              >
+                Back to Dashboard
+              </Link>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
       </div>
     </div>
   )

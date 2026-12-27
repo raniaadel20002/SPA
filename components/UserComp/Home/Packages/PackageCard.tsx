@@ -15,6 +15,7 @@ import { toSlug } from '@/shared/utils/slug'
 interface PackageCardProps {
   pkg: Package
   local: string
+  fullWidth?: boolean
   onClickCapture?: (event: React.MouseEvent<HTMLAnchorElement>) => void
 }
 
@@ -24,6 +25,8 @@ function formatCurrency(currencyName?: string): string {
   if (trimmed.toUpperCase() === 'EUR') return '€'
   return trimmed
 }
+
+const MAX_VISIBLE_PROGRAM_ICONS = 3
 
 function ProgramBadge({
   iconSrc,
@@ -35,7 +38,7 @@ function ProgramBadge({
   const isRemote = /^https?:\/\//i.test(iconSrc)
 
   return (
-    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E5F2C5]">
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E5F2C5]">
       <Image
         src={iconSrc}
         alt=""
@@ -49,7 +52,12 @@ function ProgramBadge({
   )
 }
 
-export function PackageCard({ pkg, local, onClickCapture }: PackageCardProps) {
+export function PackageCard({
+  pkg,
+  local,
+  fullWidth = false,
+  onClickCapture,
+}: PackageCardProps) {
   const t = getTranslations(local)
   const rawImage =
     pkg.primaryImage ||
@@ -75,17 +83,29 @@ export function PackageCard({ pkg, local, onClickCapture }: PackageCardProps) {
       return { id: program.id, iconSrc }
     })
     .filter((entry): entry is { id: number; iconSrc: string } => entry !== null)
+  const displayedProgramIcons = visibleProgramIcons.slice(
+    0,
+    MAX_VISIBLE_PROGRAM_ICONS
+  )
+  const remainingIconsCount = Math.max(
+    0,
+    visibleProgramIcons.length - displayedProgramIcons.length
+  )
 
   return (
     <motion.div
       {...subtleCardHoverTap}
-      className="flex shrink-0"
+      className={fullWidth ? 'flex h-full w-full' : 'flex shrink-0'}
     >
       <Link
         href={`/${local}/packages/${toSlug(pkg.name)}`}
         draggable={false}
         onClickCapture={onClickCapture}
-        className="group flex h-auto w-[310px] shrink-0 select-none flex-col overflow-hidden rounded-[24px] border border-[#1A3419]/15 bg-[#F6F3EC] shadow-[0px_10px_20px_0px_#123E121B] sm:w-[350px] lg:w-[384px]"
+        className={`group flex select-none flex-col overflow-hidden rounded-[24px] border border-[#1A3419]/15 bg-[#F6F3EC] shadow-[0px_10px_20px_0px_#123E121B] ${
+          fullWidth
+            ? 'h-full w-full'
+            : 'h-auto w-[310px] shrink-0 sm:w-[350px] lg:w-[384px]'
+        }`}
       >
         <div className="relative h-[210px] w-full overflow-hidden bg-[#E5F2C5]/40 lg:h-[232px]">
           {imageSrc ? (
@@ -95,7 +115,11 @@ export function PackageCard({ pkg, local, onClickCapture }: PackageCardProps) {
               fill
               draggable={false}
               unoptimized={isRemoteImage}
-              sizes="(max-width: 640px) 310px, (max-width: 1024px) 350px, 382px"
+              sizes={
+                fullWidth
+                  ? '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 384px'
+                  : '(max-width: 640px) 310px, (max-width: 1024px) 350px, 382px'
+              }
               onError={() => setImageFailed(true)}
               className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
             />
@@ -105,17 +129,20 @@ export function PackageCard({ pkg, local, onClickCapture }: PackageCardProps) {
               <span className="text-xs font-medium">{t.media.noImage}</span>
             </div>
           )}
-          <Image
-            src="/home/Packages/Vector.svg"
-            alt=""
-            width={382}
-            height={16}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -bottom-px block h-auto w-full select-none"
-          />
         </div>
 
-        <div className="flex flex-1 flex-col justify-between gap-5 px-6 pt-3 pb-6">
+        <div className="relative z-10 -mt-px flex flex-1 flex-col justify-between gap-5 bg-[#F6F3EC] px-6 pt-3 pb-6">
+          <svg
+            viewBox="0 0 382 20"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-[16px] block h-[20px] w-full text-[#F6F3EC]"
+          >
+            <path
+              d="M0 5C65 18 116 -2 180 5C244 12 302 18 384 0V20H0V5Z"
+              fill="currentColor"
+            />
+          </svg>
           <div>
             <h3 className="text-center font-serif text-[20px] leading-[1.15] font-semibold text-[#1A3419] sm:text-[30px]">
               {pkg.name}
@@ -126,9 +153,9 @@ export function PackageCard({ pkg, local, onClickCapture }: PackageCardProps) {
               </p>
             )}
 
-            {visibleProgramIcons.length > 0 && (
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-8">
-                {visibleProgramIcons.map((item) => (
+            {displayedProgramIcons.length > 0 && (
+              <div className="mt-5 flex flex-nowrap items-center justify-center gap-3 sm:gap-4">
+                {displayedProgramIcons.map((item) => (
                   <ProgramBadge
                     key={item.id}
                     iconSrc={item.iconSrc}
@@ -140,6 +167,11 @@ export function PackageCard({ pkg, local, onClickCapture }: PackageCardProps) {
                     }
                   />
                 ))}
+                {remainingIconsCount > 0 && (
+                  <span className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[#E5F2C5] px-3 text-xs font-semibold whitespace-nowrap text-[#1A3419]">
+                    +{remainingIconsCount} {t.packagesSection.moreLabel}
+                  </span>
+                )}
               </div>
             )}
           </div>

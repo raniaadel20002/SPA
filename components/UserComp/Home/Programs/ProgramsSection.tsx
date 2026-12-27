@@ -3,9 +3,11 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useMemo } from 'react'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { usePrograms } from '@/features/programs'
 import { getTranslations } from '@/shared/i18n'
+import { sortByDisplayOrder } from '@/shared/utils/displayOrder'
 import {
   MOTION_VIEWPORT,
   staggerContainerVariants,
@@ -26,7 +28,10 @@ export function ProgramsSection({ local = 'en' }: ProgramsSectionProps) {
     acceptLanguage: local,
   })
 
-  const programs = data?.data ?? []
+  const programs = useMemo(
+    () => sortByDisplayOrder(data?.data ?? []),
+    [data?.data]
+  )
 
   return (
     <section

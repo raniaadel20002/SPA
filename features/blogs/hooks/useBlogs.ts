@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery, type UseQueryOptions } from '@tanstack/react-query'
+import { useResolveEntityIdBySlug } from '@/features/common/hooks/useResolveEntityIdBySlug'
 import { blogsService } from '@/features/blogs/services/blogsService'
 import type {
   ApiResponse,
@@ -8,6 +9,7 @@ import type {
   GetAllBlogsParams,
   GetBlogByIdParams,
 } from '@/features/blogs/types'
+import { normalizeLocale } from '@/shared/i18n'
 import { blogKeys } from './blogKeys'
 
 type BlogsQueryOptions = Omit<
@@ -41,5 +43,30 @@ export function useBlog(
     ...options,
     enabled:
       Number.isFinite(params.id) && params.id > 0 && (options?.enabled ?? true),
+  })
+}
+
+export function useResolveBlogIdBySlug(
+  slug: string,
+  acceptLanguage?: string
+) {
+  const activeLocale = normalizeLocale(acceptLanguage)
+
+  return useResolveEntityIdBySlug<Blog>({
+    slug,
+    activeLocale,
+    getQueryKey: (locale) =>
+      blogKeys.list({
+        PageNumber: 1,
+        PageSize: 100,
+        acceptLanguage: locale,
+      }),
+    fetchList: (locale) =>
+      blogsService.getAll({
+        PageNumber: 1,
+        PageSize: 100,
+        acceptLanguage: locale,
+      }),
+    getLabel: (item) => item.title,
   })
 }

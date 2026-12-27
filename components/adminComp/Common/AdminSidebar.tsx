@@ -17,13 +17,19 @@ import {
   FiSliders,
   FiX,
 } from 'react-icons/fi'
+import { useIsSuperAdmin } from '@/features/auth'
 
 interface AdminSidebarProps {
   open: boolean
   onClose: () => void
 }
 
-const ACTIVE_NAV_ITEMS = [
+const ACTIVE_NAV_ITEMS: ReadonlyArray<{
+  label: string
+  href: string
+  icon: typeof FiGrid
+  superAdminOnly?: boolean
+}> = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: FiGrid },
   { label: 'Bookings', href: '/admin/bookings', icon: FiCalendar },
   { label: 'Hero Images', href: '/admin/hero-images', icon: FiSliders },
@@ -35,16 +41,20 @@ const ACTIVE_NAV_ITEMS = [
   { label: 'Website FAQs', href: '/admin/faqs', icon: FiHelpCircle },
   { label: 'Reviews', href: '/admin/reviews', icon: FiMessageSquare },
   { label: 'Settings', href: '/admin/settings', icon: FiSettings },
-  { label: 'Admins', href: '/admin/admins', icon: FiShield },
-] as const
-
-const PENDING_NAV_ITEMS: ReadonlyArray<{
-  label: string
-  icon: typeof FiMessageSquare
-}> = []
+  {
+    label: 'Admins',
+    href: '/admin/admins',
+    icon: FiShield,
+    superAdminOnly: true,
+  },
+]
 
 export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
   const pathname = usePathname()
+  const isSuperAdmin = useIsSuperAdmin()
+  const visibleNavItems = ACTIVE_NAV_ITEMS.filter(
+    (item) => !item.superAdminOnly || isSuperAdmin
+  )
 
   return (
     <>
@@ -88,7 +98,7 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
             Management
           </p>
           <ul className="mt-2 space-y-1">
-            {ACTIVE_NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon
               const isActive =
                 pathname === item.href || pathname?.startsWith(`${item.href}/`)

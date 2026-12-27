@@ -93,7 +93,7 @@ export function SettingsList() {
   return (
     <AdminShell
       title="Settings"
-      subtitle="Manage website content, contact details, hours, social links, and custom settings"
+      subtitle="Manage contact details, WhatsApp numbers, and social links"
     >
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-md flex-1">
@@ -105,7 +105,7 @@ export function SettingsList() {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search website or custom settings..."
+            placeholder="Search settings..."
             className="w-full rounded-full border border-[#1A3419]/15 bg-white py-2.5 pr-4 pl-10 text-sm text-[#1A3419] placeholder:text-[#1A3419]/45 focus:border-[#267D32] focus:outline-none"
           />
         </div>

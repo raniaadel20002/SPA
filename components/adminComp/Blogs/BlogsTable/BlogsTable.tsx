@@ -1,10 +1,12 @@
 'use client'
 
+import Image from 'next/image'
 import { useState } from 'react'
-import { FiEdit2, FiPlus, FiTrash2 } from 'react-icons/fi'
+import { FiEdit2, FiImage, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import { useBlogs, useDeleteBlog, type Blog } from '@/features/blogs'
+import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 import { BlogForm } from '../BlogForm/BlogForm'
 
 export function BlogsTable() {
@@ -69,38 +71,59 @@ export function BlogsTable() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1A3419]/8">
-              {blogs.map((blog) => (
-                <tr key={blog.id} className="hover:bg-[#F8F8EF]/60">
-                  <td className="px-5 py-3.5 font-medium">{blog.title}</td>
-                  <td className="px-5 py-3.5 text-[#1A3419]/75">
-                    {blog.blogSections?.length ?? 0}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditing(blog)
-                          setDrawerOpen(true)
-                        }}
-                        aria-label={`Edit ${blog.title}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
-                      >
-                        <FiEdit2 size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(blog)}
-                        disabled={deleteMutation.isPending}
-                        aria-label={`Delete ${blog.title}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
-                      >
-                        <FiTrash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {blogs.map((blog) => {
+                const coverSrc = resolveMediaUrl(blog.imageUrl)
+                return (
+                  <tr key={blog.id} className="hover:bg-[#F8F8EF]/60">
+                    <td className="px-5 py-3.5 font-medium">
+                      <div className="flex items-center gap-3">
+                        <span className="relative inline-flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E5F2C5]/40 text-[#1A3419]/45">
+                          {coverSrc ? (
+                            <Image
+                              src={coverSrc}
+                              alt={blog.title}
+                              fill
+                              unoptimized={/^https?:\/\//i.test(coverSrc)}
+                              sizes="56px"
+                              className="object-cover"
+                            />
+                          ) : (
+                            <FiImage size={16} aria-hidden="true" />
+                          )}
+                        </span>
+                        <span>{blog.title}</span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-[#1A3419]/75">
+                      {blog.blogSections?.length ?? 0}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditing(blog)
+                            setDrawerOpen(true)
+                          }}
+                          aria-label={`Edit ${blog.title}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
+                        >
+                          <FiEdit2 size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(blog)}
+                          disabled={deleteMutation.isPending}
+                          aria-label={`Delete ${blog.title}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                        >
+                          <FiTrash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         )}
@@ -111,6 +134,7 @@ export function BlogsTable() {
           key={editing?.id ?? 'new'}
           open={drawerOpen}
           blog={editing}
+          locale={locale}
           onClose={() => setDrawerOpen(false)}
         />
       )}

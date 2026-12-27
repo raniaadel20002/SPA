@@ -18,12 +18,17 @@ import {
   useReorderHeroImages,
   type HeroImage,
 } from '@/features/hero-images'
+import { SUPPORTED_LOCALES, type LocaleCode } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 import { HeroImageForm } from '../HeroImageForm/HeroImageForm'
 
 export function HeroImagesList() {
-  const [locale, setLocale] = useState('en')
-  const { data, isLoading } = useHeroImages({ acceptLanguage: locale })
+  const [locale, setLocale] = useState<LocaleCode>('en')
+  const { data, isLoading } = useHeroImages({
+    PageNumber: 1,
+    PageSize: 50,
+    acceptLanguage: locale,
+  })
   const deleteMutation = useDeleteHeroImage()
   const reorderMutation = useReorderHeroImages()
 
@@ -31,7 +36,9 @@ export function HeroImagesList() {
   const [editingItem, setEditingItem] = useState<HeroImage | null>(null)
 
   const items = [...(data?.data ?? [])].sort(
-    (a, b) => a.displayOrder - b.displayOrder
+    (a, b) =>
+      a.displayOrder - b.displayOrder ||
+      a.createdAt.localeCompare(b.createdAt)
   )
 
   const handleMove = (index: number, direction: -1 | 1) => {
@@ -70,10 +77,32 @@ export function HeroImagesList() {
     <AdminShell
       title="Hero Images"
       subtitle="Manage homepage hero banners and display order"
-      locale={locale}
-      onLocaleChange={setLocale}
     >
-      <div className="mb-5 flex justify-end">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="group"
+          aria-label="Preview language"
+          className="inline-flex items-center gap-1 rounded-full border border-[#1A3419]/15 bg-white p-1"
+        >
+          {SUPPORTED_LOCALES.map((item) => {
+            const isActive = item.code === locale
+            return (
+              <button
+                key={item.code}
+                type="button"
+                onClick={() => setLocale(item.code)}
+                className={`h-8 rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-[#1A3419] text-white'
+                    : 'text-[#1A3419]/75 hover:text-[#267D32]'
+                }`}
+              >
+                {item.shortLabel}
+              </button>
+            )
+          })}
+        </div>
+
         <button
           type="button"
           onClick={() => {
@@ -86,6 +115,14 @@ export function HeroImagesList() {
           <span>Add Hero Image</span>
         </button>
       </div>
+
+      {locale === 'de' && (
+        <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          Live HeroImage backend currently stores EN and FR (plus RU/RO/PL) and
+          falls back to EN for German (DE) requests until Title.De and
+          Description.De are added on the server.
+        </p>
+      )}
 
       {isLoading ? (
         <div className="rounded-2xl border border-[#1A3419]/10 bg-white p-8 text-center text-sm text-[#1A3419]/65">
@@ -190,6 +227,7 @@ export function HeroImagesList() {
           key={editingItem?.id ?? 'new'}
           open={drawerOpen}
           item={editingItem}
+          listLocale={locale}
           onClose={() => setDrawerOpen(false)}
         />
       )}

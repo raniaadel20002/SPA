@@ -4,9 +4,12 @@ import { useState, type FormEvent } from 'react'
 import { FiAlertCircle } from 'react-icons/fi'
 import { toast } from 'sonner'
 import {
+  getTodayBookingDate,
   hasResolvedBookingEntityTypes,
+  isPastBookingDate,
   resolveBookingEntityType,
   useCreateBooking,
+  useTodayBookingDate,
   type Booking,
   type BookingEntityKind,
   type CreateBookingItemDto,
@@ -43,15 +46,21 @@ export function BookingForm({
 }: BookingFormProps) {
   const t = getTranslations(local)
   const createBookingMutation = useCreateBooking()
+  const minBookingDate = useTodayBookingDate()
 
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [nationality, setNationality] = useState('')
-  const [bookingDate, setBookingDate] = useState(defaultBookingDate)
+  const [bookingDate, setBookingDate] = useState(() =>
+    isPastBookingDate(defaultBookingDate) ? '' : defaultBookingDate
+  )
   const [hotelName, setHotelName] = useState('')
   const [roomNo, setRoomNo] = useState('')
+
+  const hasPastDate =
+    Boolean(minBookingDate) && isPastBookingDate(bookingDate, minBookingDate)
 
   const entityTypesResolved =
     items.length > 0 &&
@@ -71,6 +80,15 @@ export function BookingForm({
       !roomNo.trim()
     ) {
       toast.error(t.bookingCheckout.validationRequired, {
+        position: 'top-center',
+      })
+      return
+    }
+
+    const effectiveToday = minBookingDate || getTodayBookingDate()
+    if (isPastBookingDate(bookingDate, effectiveToday)) {
+      toast.error(t.bookingCheckout.validationPastDate, {
+        id: 'booking-past-date',
         position: 'top-center',
       })
       return
@@ -217,10 +235,17 @@ export function BookingForm({
             id="booking-date"
             type="date"
             required
+            min={minBookingDate || undefined}
+            aria-invalid={hasPastDate}
             value={bookingDate}
             onChange={(e) => setBookingDate(e.target.value)}
             className={INPUT_CLASS_NAME}
           />
+          {hasPastDate && (
+            <p role="alert" className="mt-1 text-xs font-medium text-red-700">
+              {t.bookingCheckout.validationPastDate}
+            </p>
+          )}
         </div>
       </div>
 

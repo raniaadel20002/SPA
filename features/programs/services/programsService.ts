@@ -6,6 +6,7 @@ import type {
   GetProgramByIdParams,
   GetProgramByMarkerParams,
   Program,
+  ReorderProgramDto,
   UpdateProgramDto,
 } from '@/models/programs/program'
 
@@ -14,6 +15,7 @@ const PROGRAM_ENDPOINTS = {
   byId: (id: number) => `/api/Programs/${id}`,
   byMarker: (markerId: string) =>
     `/api/Programs/marker/${encodeURIComponent(markerId)}`,
+  reorder: '/api/Programs/reorder',
   deactivate: (id: number) => `/api/Programs/${id}/deactivate`,
   reactivate: (id: number) => `/api/Programs/${id}/reactivate`,
 } as const
@@ -110,6 +112,23 @@ export const programsService = {
     const { data } = await apiClient.put<ApiResponse<Program>>(
       PROGRAM_ENDPOINTS.base,
       payload
+    )
+    return ensureSuccess(data)
+  },
+
+  async reorder({
+    id,
+    displayOrder,
+    acceptLanguage,
+  }: ReorderProgramDto): Promise<ApiResponse<Program>> {
+    const { data } = await apiClient.put<ApiResponse<Program>>(
+      PROGRAM_ENDPOINTS.reorder,
+      { id, displayOrder },
+      {
+        headers: {
+          'Accept-Language': acceptLanguage ?? 'en',
+        },
+      }
     )
     return ensureSuccess(data)
   },

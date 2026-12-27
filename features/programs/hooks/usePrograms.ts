@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery, type UseQueryOptions } from '@tanstack/react-query'
+import { useResolveEntityIdBySlug } from '@/features/common/hooks/useResolveEntityIdBySlug'
 import { programFAQsService } from '@/features/programs/services/programFAQsService'
 import { programsService } from '@/features/programs/services/programsService'
 import type {
@@ -12,6 +13,7 @@ import type {
   Program,
   ProgramFAQ,
 } from '@/features/programs/types'
+import { normalizeLocale } from '@/shared/i18n'
 import { programKeys } from './programKeys'
 
 type ProgramsQueryOptions = Omit<
@@ -73,5 +75,32 @@ export function useProgramFAQs(
     queryKey: programKeys.faqs(params),
     queryFn: () => programFAQsService.getAll(params),
     ...options,
+  })
+}
+
+export function useResolveProgramIdBySlug(
+  slug: string,
+  acceptLanguage?: string
+) {
+  const activeLocale = normalizeLocale(acceptLanguage)
+
+  return useResolveEntityIdBySlug<Program>({
+    slug,
+    activeLocale,
+    getQueryKey: (locale) =>
+      programKeys.list({
+        PageNumber: 1,
+        PageSize: 100,
+        includeInactive: false,
+        acceptLanguage: locale,
+      }),
+    fetchList: (locale) =>
+      programsService.getAll({
+        PageNumber: 1,
+        PageSize: 100,
+        includeInactive: false,
+        acceptLanguage: locale,
+      }),
+    getLabel: (item) => item.name,
   })
 }

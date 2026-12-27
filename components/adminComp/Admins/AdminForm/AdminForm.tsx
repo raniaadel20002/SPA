@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { AdminDrawer } from '@/components/adminComp/Common/AdminDrawer'
+import { PasswordInput } from '@/components/adminComp/Common/PasswordInput'
 import {
   useCreateAdmin,
   useUpdateAdmin,
@@ -117,12 +118,13 @@ export function AdminForm({ open, mode, admin, onClose }: AdminFormProps) {
               <label className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">
                 Current Password *
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
+                showLabel="Show current password"
+                hideLabel="Hide current password"
+                className="h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white pr-10 pl-3.5 text-sm focus:border-[#267D32] focus:outline-none"
               />
             </div>
 
@@ -130,12 +132,13 @@ export function AdminForm({ open, mode, admin, onClose }: AdminFormProps) {
               <label className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">
                 New Password *
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
+                showLabel="Show new password"
+                hideLabel="Hide new password"
+                className="h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white pr-10 pl-3.5 text-sm focus:border-[#267D32] focus:outline-none"
               />
             </div>
           </>
@@ -214,12 +217,11 @@ export function AdminForm({ open, mode, admin, onClose }: AdminFormProps) {
                   <label className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">
                     Password *
                   </label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
+                    className="h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white pr-10 pl-3.5 text-sm focus:border-[#267D32] focus:outline-none"
                   />
                 </div>
 

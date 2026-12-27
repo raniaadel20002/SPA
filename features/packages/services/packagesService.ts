@@ -5,12 +5,14 @@ import type {
   GetAllPackagesParams,
   GetPackageByIdParams,
   Package,
+  ReorderPackageDto,
   UpdatePackageDto,
 } from '@/models/packages/package'
 
 const PACKAGE_ENDPOINTS = {
   base: '/api/Packages',
   byId: (id: number) => `/api/Packages/${id}`,
+  reorder: '/api/Packages/reorder',
   deactivate: (id: number) => `/api/Packages/${id}/deactivate`,
   reactivate: (id: number) => `/api/Packages/${id}/reactivate`,
 } as const
@@ -93,6 +95,23 @@ export const packagesService = {
     const { data } = await apiClient.put<ApiResponse<Package>>(
       PACKAGE_ENDPOINTS.byId(id),
       body
+    )
+    return ensureSuccess(data)
+  },
+
+  async reorder({
+    id,
+    displayOrder,
+    acceptLanguage,
+  }: ReorderPackageDto): Promise<ApiResponse<Package>> {
+    const { data } = await apiClient.put<ApiResponse<Package>>(
+      PACKAGE_ENDPOINTS.reorder,
+      { id, displayOrder },
+      {
+        headers: {
+          'Accept-Language': acceptLanguage ?? 'en',
+        },
+      }
     )
     return ensureSuccess(data)
   },

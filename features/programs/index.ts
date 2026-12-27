@@ -4,6 +4,7 @@ export {
   useProgramByMarker,
   useProgramFAQs,
   usePrograms,
+  useResolveProgramIdBySlug,
 } from './hooks/usePrograms'
 export {
   useCreateProgram,
@@ -12,6 +13,7 @@ export {
   useDeleteProgramFAQ,
   useDeleteProgramImage,
   useReactivateProgram,
+  useReorderProgram,
   useSetPrimaryProgramImage,
   useUpdateProgram,
   useUpdateProgramFAQ,

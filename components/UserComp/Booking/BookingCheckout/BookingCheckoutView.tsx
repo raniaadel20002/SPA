@@ -7,8 +7,10 @@ import { useState } from 'react'
 import { FiChevronRight, FiImage, FiShoppingCart } from 'react-icons/fi'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import {
+  isPastBookingDate,
   useBookingCartStore,
   useCartHydrated,
+  useTodayBookingDate,
   type Booking,
   type CartBookingItem,
 } from '@/features/bookings'
@@ -59,8 +61,13 @@ export function BookingCheckoutView({ local = 'en' }: BookingCheckoutViewProps) 
     (sum, item) => sum + item.unitPrice * item.totalPersons,
     0
   )
-  const defaultBookingDate =
+  const minBookingDate = useTodayBookingDate()
+  const rawDefaultDate =
     displayItems.find((item) => item.selectedDate)?.selectedDate ?? ''
+  const defaultBookingDate =
+    minBookingDate && isPastBookingDate(rawDefaultDate, minBookingDate)
+      ? ''
+      : rawDefaultDate
 
   const handleBookingSuccess = (booking: Booking) => {
     setConfirmedBooking(booking)

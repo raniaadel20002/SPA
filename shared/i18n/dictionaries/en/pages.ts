@@ -6,10 +6,12 @@ export const enPages: Pick<
   | 'bookingSidebar'
   | 'reviews'
   | 'programsPage'
+  | 'packagesPage'
   | 'programDetails'
   | 'galleryPage'
   | 'blogsPage'
   | 'blogDetails'
+  | 'faqsPage'
   | 'aboutPage'
   | 'contactPage'
   | 'notFound'
@@ -121,6 +123,14 @@ export const enPages: Pick<
       'Pay when you arrive',
     ],
   },
+  packagesPage: {
+    breadcrumbHome: 'HOME',
+    breadcrumbPackages: 'PACKAGES',
+    headingBefore: 'Spa Packages in',
+    headingAccent: 'Hurghada',
+    subtitle: 'Massage, hammam and body rituals. Pick the one that fits your day.',
+    empty: 'No spa packages are currently available.',
+  },
   programDetails: {
     notFoundTitle: 'Program not found',
     notFoundDescription: 'The requested spa program could not be loaded.',
@@ -189,6 +199,23 @@ export const enPages: Pick<
     emptySections: 'No article sections have been added yet.',
     emptyFeaturedProgram: 'No programs are currently available.',
     emptyRelated: 'No related articles have been added yet.',
+  },
+  faqsPage: {
+    breadcrumbHome: 'Home',
+    breadcrumbFaqs: 'FAQs',
+    eyebrow: 'F A Q',
+    headingBefore: 'Frequently Asked',
+    headingAccent: 'Questions',
+    subtitle:
+      'Pickup, payment, hygiene, languages, and what to expect before and during your spa visit in Hurghada.',
+    searchPlaceholder: 'Search questions or answers...',
+    searchAria: 'Search frequently asked questions',
+    empty: 'No frequently asked questions are available yet.',
+    noMatches: 'No frequently asked questions match your search.',
+    contactHeading: 'Still have a question?',
+    contactBody:
+      'Reach out on WhatsApp or send us a message and our reception team will help right away.',
+    contactCta: 'Contact Us',
   },
   aboutPage: {
     eyebrow: 'OUR STORY',
@@ -342,6 +369,7 @@ export const enPages: Pick<
       'Add a spa program or package to your cart before completing checkout.',
     backToCart: 'Back to Booking Cart',
     validationRequired: 'Please complete all required reservation fields.',
+    validationPastDate: 'Booking date cannot be in the past.',
     entityTypePendingNotice:
       'Backend confirmation of the BookingEntityType integer mapping (Program vs Package) is required before booking requests can be submitted.',
     entityTypePendingError:

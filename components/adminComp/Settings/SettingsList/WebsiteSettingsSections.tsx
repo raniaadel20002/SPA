@@ -20,11 +20,7 @@ interface WebsiteSettingsSectionsProps {
 
 const GROUPS: ReadonlyArray<WebsiteSettingGroup> = [
   'Contact & WhatsApp',
-  'Locations & Hours',
   'Social Links',
-  'Footer & Brand',
-  'About Page',
-  'Home - Why Choose Us',
 ]
 
 export function WebsiteSettingsSections({

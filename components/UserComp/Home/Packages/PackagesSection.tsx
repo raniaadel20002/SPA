@@ -1,11 +1,12 @@
 'use client'
 
-import { animate, motion, useMotionValue } from 'framer-motion'
+import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { enrichPackagePrograms, usePackages } from '@/features/packages'
 import { usePrograms } from '@/features/programs'
 import { getTranslations } from '@/shared/i18n'
+import { sortByDisplayOrder } from '@/shared/utils/displayOrder'
 import { PackageCard } from './PackageCard'
 
 interface PackagesSectionProps {
@@ -27,8 +28,8 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
     acceptLanguage: local,
   })
   const packages = useMemo(() => {
-    const rawPackages = data?.data ?? []
-    const allPrograms = programsData?.data ?? []
+    const rawPackages = sortByDisplayOrder(data?.data ?? [])
+    const allPrograms = sortByDisplayOrder(programsData?.data ?? [])
     return rawPackages.map((pkg) => ({
       ...pkg,
       programs: enrichPackagePrograms(pkg.programs, allPrograms),
@@ -38,39 +39,98 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const isDraggingRef = useRef(false)
-  const x = useMotionValue(0)
-  const [maxDragLeft, setMaxDragLeft] = useState(0)
+  const cleanupDragRef = useRef<(() => void) | null>(null)
+  const [canScroll, setCanScroll] = useState(false)
 
-  const measureConstraints = useCallback(() => {
+  const measureOverflow = useCallback(() => {
     const viewport = viewportRef.current
-    const track = trackRef.current
-    if (!viewport || !track) return
-
-    const overflow = Math.max(0, track.scrollWidth - viewport.clientWidth)
-    setMaxDragLeft(-overflow)
-    if (x.get() < -overflow) {
-      x.set(-overflow)
-    }
-  }, [x])
+    if (!viewport) return
+    const nextCanScroll = viewport.scrollWidth - viewport.clientWidth > 1
+    setCanScroll((prev) => (prev === nextCanScroll ? prev : nextCanScroll))
+  }, [])
 
   useEffect(() => {
-    measureConstraints()
+    measureOverflow()
     const viewport = viewportRef.current
     const track = trackRef.current
     if (!viewport || !track || typeof ResizeObserver === 'undefined') return
 
-    const observer = new ResizeObserver(measureConstraints)
+    const observer = new ResizeObserver(measureOverflow)
     observer.observe(viewport)
     observer.observe(track)
     return () => observer.disconnect()
-  }, [measureConstraints, packages.length])
+  }, [measureOverflow, packages.length])
 
-  const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
-    if (maxDragLeft >= 0) return
-    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
+  useEffect(() => {
+    return () => {
+      cleanupDragRef.current?.()
+    }
+  }, [])
 
-    const next = Math.min(0, Math.max(maxDragLeft, x.get() - event.deltaX))
-    animate(x, next, { type: 'spring', stiffness: 320, damping: 36, mass: 0.6 })
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || !canScroll) {
+      return
+    }
+    const viewport = viewportRef.current
+    if (!viewport) return
+
+    cleanupDragRef.current?.()
+
+    const startX = event.clientX
+    const startScrollLeft = viewport.scrollLeft
+    let hasMoved = false
+    let rafId = 0
+    let latestClientX = startX
+
+    const applyScroll = () => {
+      rafId = 0
+      viewport.scrollLeft = startScrollLeft - (latestClientX - startX)
+    }
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      latestClientX = moveEvent.clientX
+      if (!hasMoved && Math.abs(latestClientX - startX) > 5) {
+        hasMoved = true
+        isDraggingRef.current = true
+      }
+      if (hasMoved && !rafId) {
+        rafId = window.requestAnimationFrame(applyScroll)
+      }
+    }
+
+    const handlePointerEnd = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+      if (hasMoved) {
+        viewport.scrollLeft = startScrollLeft - (latestClientX - startX)
+        window.requestAnimationFrame(() => {
+          isDraggingRef.current = false
+        })
+      } else {
+        isDraggingRef.current = false
+      }
+      cleanup()
+    }
+
+    const cleanup = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointerup', handlePointerEnd)
+      window.removeEventListener('pointercancel', handlePointerEnd)
+      if (cleanupDragRef.current === cleanup) {
+        cleanupDragRef.current = null
+      }
+    }
+
+    cleanupDragRef.current = cleanup
+    window.addEventListener('pointermove', handlePointerMove)
+    window.addEventListener('pointerup', handlePointerEnd)
+    window.addEventListener('pointercancel', handlePointerEnd)
   }
 
   const handleCardClickCapture = (
@@ -81,8 +141,6 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
       event.stopPropagation()
     }
   }
-
-  const canScroll = maxDragLeft < 0
 
   return (
     <section
@@ -145,27 +203,14 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
         ) : packages.length > 0 ? (
           <div
             ref={viewportRef}
-            onWheel={handleWheel}
-            className="mt-9 overflow-hidden pt-2 pb-4 sm:mt-10"
+            onPointerDown={handlePointerDown}
+            className={`mt-9 overflow-x-auto overscroll-x-contain pt-2 pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:mt-10 ${
+              canScroll ? 'cursor-grab select-none active:cursor-grabbing' : ''
+            }`}
           >
-            <motion.div
+            <div
               ref={trackRef}
-              style={{ x }}
-              drag={canScroll ? 'x' : false}
-              dragConstraints={{ left: maxDragLeft, right: 0 }}
-              dragElastic={0.08}
-              dragDirectionLock
-              dragTransition={{ bounceStiffness: 320, bounceDamping: 32 }}
-              onDragStart={() => {
-                isDraggingRef.current = true
-              }}
-              onDragEnd={() => {
-                requestAnimationFrame(() => {
-                  isDraggingRef.current = false
-                })
-              }}
-              className={`flex w-max touch-pan-y gap-6 px-5 sm:px-8 lg:px-16 xl:px-[104px] ${canScroll ? 'cursor-grab active:cursor-grabbing' : ''
-                }`}
+              className="flex w-max gap-6 px-5 sm:px-8 lg:px-16 xl:px-[104px]"
             >
               {packages.map((pkg) => (
                 <PackageCard
@@ -175,7 +220,7 @@ export function PackagesSection({ local = 'en' }: PackagesSectionProps) {
                   onClickCapture={handleCardClickCapture}
                 />
               ))}
-            </motion.div>
+            </div>
           </div>
         ) : (
           <div className="mx-5 mt-10 rounded-3xl border border-[#1A3419]/10 bg-[#F6F3EC] px-6 py-12 text-center sm:mx-8 lg:mx-16 xl:mx-[104px]">

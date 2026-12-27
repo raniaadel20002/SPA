@@ -3,7 +3,8 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import {
   FiChevronRight,
   FiMinus,
@@ -14,11 +15,15 @@ import {
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import { PackageBookingSidebar } from '@/components/UserComp/Packages/PackageDetails/PackageBookingSidebar'
 import { PackageGallery } from '@/components/UserComp/Packages/PackageDetails/PackageGallery'
-import { useProgram, useProgramFAQs, usePrograms } from '@/features/programs'
+import {
+  useProgram,
+  useProgramFAQs,
+  useResolveProgramIdBySlug,
+} from '@/features/programs'
 import { useProgramReviewAverage } from '@/features/reviews'
 import { resolveProgramIconSrc } from '@/shared/constants/programIcons'
-import { getTranslations } from '@/shared/i18n'
-import { matchesSlug, parseNumericSlug } from '@/shared/utils/slug'
+import { getTranslations, normalizeLocale } from '@/shared/i18n'
+import { matchesSlug, toSlug } from '@/shared/utils/slug'
 import { ProgramReviewsSection } from './ProgramReviewsSection'
 
 interface ProgramDetailsContentProps {
@@ -37,22 +42,14 @@ export function ProgramDetailsContent({
   slug,
   local = 'en',
 }: ProgramDetailsContentProps) {
-  const t = getTranslations(local)
-  const numericId = parseNumericSlug(slug)
-  const { data: listData, isLoading: isListLoading } = usePrograms(
-    { PageNumber: 1, PageSize: 100, includeInactive: false, acceptLanguage: local },
-    { enabled: numericId === null }
-  )
-
-  const matchedProgram = useMemo(() => {
-    if (numericId !== null) return null
-    return (
-      (listData?.data ?? []).find((item) => matchesSlug(item.name, slug)) ??
-      null
-    )
-  }, [listData?.data, numericId, slug])
-
-  const programId = numericId ?? matchedProgram?.id ?? 0
+  const router = useRouter()
+  const activeLocale = normalizeLocale(local)
+  const t = getTranslations(activeLocale)
+  const {
+    id: programId,
+    numericId,
+    isResolving,
+  } = useResolveProgramIdBySlug(slug, activeLocale)
 
   const {
     data,
@@ -61,7 +58,7 @@ export function ProgramDetailsContent({
   } = useProgram(
     {
       id: programId,
-      acceptLanguage: local,
+      acceptLanguage: activeLocale,
     },
     { enabled: programId > 0 }
   )
@@ -70,7 +67,7 @@ export function ProgramDetailsContent({
       ProgramId: programId,
       PageNumber: 1,
       PageSize: 50,
-      acceptLanguage: local,
+      acceptLanguage: activeLocale,
     },
     { enabled: programId > 0 }
   )
@@ -78,12 +75,19 @@ export function ProgramDetailsContent({
     enabled: programId > 0,
   })
 
-  const isLoading =
-    (numericId === null && isListLoading) || (programId > 0 && isDetailLoading)
+  const isLoading = isResolving || (programId > 0 && isDetailLoading)
 
   const [openFaqId, setOpenFaqId] = useState<number | null>(null)
   const program = data?.data
   const faqs = faqsData?.data ?? []
+
+  useEffect(() => {
+    if (numericId !== null || !program?.name) return
+    if (matchesSlug(program.name, slug)) return
+    router.replace(`/${local}/programs/${toSlug(program.name)}`, {
+      scroll: false,
+    })
+  }, [local, numericId, program?.name, router, slug])
 
   if (isLoading) {
     return (

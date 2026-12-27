@@ -5,7 +5,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowRight } from 'react-icons/fi'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
-import { useWebsiteSettings } from '@/features/settings'
 import { getTranslations } from '@/shared/i18n'
 
 interface AboutContentProps {
@@ -29,13 +28,6 @@ const TRUST_ICONS = [
 
 export function AboutContent({ local = 'en' }: AboutContentProps) {
   const t = getTranslations(local)
-  const { getVisibleSetting } = useWebsiteSettings()
-
-  const eyebrow = getVisibleSetting('about_eyebrow', t.aboutPage.eyebrow)
-  const subtitle = getVisibleSetting('about_subtitle', t.aboutPage.subtitle)
-  const storyParagraph1 = getVisibleSetting('about_story_p1', t.aboutPage.storyP1)
-  const storyParagraph2 = getVisibleSetting('about_story_p2', t.aboutPage.storyP2)
-  const teamText = getVisibleSetting('about_team_text', t.aboutPage.teamText)
 
   return (
     <div className="min-h-screen w-full bg-[#F8F8EF]">
@@ -49,20 +41,16 @@ export function AboutContent({ local = 'en' }: AboutContentProps) {
             transition={{ duration: 0.5, ease: 'easeOut' }}
             className="lg:col-span-5"
           >
-            {eyebrow && (
-              <p className="text-[11px] font-bold tracking-[0.22em] text-[#267D32] uppercase sm:text-[13px]">
-                {eyebrow}
-              </p>
-            )}
+            <p className="text-[11px] font-bold tracking-[0.22em] text-[#267D32] uppercase sm:text-[13px]">
+              {t.aboutPage.eyebrow}
+            </p>
             <h1 className="mt-3 font-serif text-[44px] leading-[1.06] font-medium text-[#1A3419] sm:text-[56px] lg:text-[76px]">
               {t.aboutPage.headingLine1}
               <span className="block">{t.aboutPage.headingLine2}</span>
             </h1>
-            {subtitle && (
-              <p className="mt-5 max-w-[380px] text-[14.5px] leading-[1.65] text-[#1A3419] sm:text-[18px]">
-                {subtitle}
-              </p>
-            )}
+            <p className="mt-5 max-w-[380px] text-[14.5px] leading-[1.65] text-[#1A3419] sm:text-[18px]">
+              {t.aboutPage.subtitle}
+            </p>
           </motion.div>
 
           <div className="grid grid-cols-12 gap-3.5 sm:gap-4 lg:col-span-7">
@@ -103,12 +91,10 @@ export function AboutContent({ local = 'en' }: AboutContentProps) {
         </div>
 
         <div className="mt-14 grid grid-cols-1 items-center gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-14">
-          {(storyParagraph1 || storyParagraph2) && (
-            <div className="space-y-5 text-[14.5px] leading-[1.75] text-[#1A3419] sm:text-[17px] lg:col-span-7">
-              {storyParagraph1 && <p>{storyParagraph1}</p>}
-              {storyParagraph2 && <p>{storyParagraph2}</p>}
-            </div>
-          )}
+          <div className="space-y-5 text-[14.5px] leading-[1.75] text-[#1A3419] sm:text-[17px] lg:col-span-7">
+            <p>{t.aboutPage.storyP1}</p>
+            <p>{t.aboutPage.storyP2}</p>
+          </div>
 
           <div className="flex flex-col items-center text-center lg:col-span-5">
             <h2 className="font-serif text-[32px] leading-[1.2] font-medium text-[#1A3419] sm:text-[38px] lg:text-[42px]">
@@ -188,11 +174,9 @@ export function AboutContent({ local = 'en' }: AboutContentProps) {
               <p className="text-[11px] font-bold tracking-[0.22em] text-[#BDE64A] uppercase">
                 {t.aboutPage.teamLabel}
               </p>
-              {teamText && (
-                <p className="mt-3 font-serif text-[24px] leading-[1.35] font-semibold text-white sm:text-[28px] lg:text-[31px]">
-                  {teamText}
-                </p>
-              )}
+              <p className="mt-3 font-serif text-[24px] leading-[1.35] font-semibold text-white sm:text-[28px] lg:text-[31px]">
+                {t.aboutPage.teamText}
+              </p>
             </div>
 
             <Link

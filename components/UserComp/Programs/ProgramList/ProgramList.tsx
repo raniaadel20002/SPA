@@ -2,12 +2,13 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import { ProgramCard } from '@/components/UserComp/Home/Programs/ProgramCard'
 import { useCategories } from '@/features/categories'
 import { usePrograms } from '@/features/programs'
 import { getTranslations } from '@/shared/i18n'
+import { sortByDisplayOrder } from '@/shared/utils/displayOrder'
 import {
   MOTION_VIEWPORT,
   staggerContainerVariants,
@@ -39,7 +40,10 @@ export function ProgramList({ local = 'en' }: ProgramListProps) {
   })
 
   const categories = categoriesData?.data ?? []
-  const programs = programsData?.data ?? []
+  const programs = useMemo(
+    () => sortByDisplayOrder(programsData?.data ?? []),
+    [programsData?.data]
+  )
 
   return (
     <div className="min-h-screen w-full bg-[#F8F8EF]">

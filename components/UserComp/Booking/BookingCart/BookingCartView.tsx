@@ -99,7 +99,7 @@ export function BookingCartView({ local = 'en' }: BookingCartViewProps) {
                 {t.bookingCart.browsePrograms}
               </Link>
               <Link
-                href={`/${local}#packages`}
+                href={`/${local}/packages`}
                 className="inline-flex h-11 items-center justify-center rounded-full border border-[#1A3419]/20 bg-white px-7 text-xs font-bold tracking-[0.08em] text-[#1A3419] uppercase transition-colors hover:border-[#267D32]"
               >
                 {t.bookingCart.browsePackages}

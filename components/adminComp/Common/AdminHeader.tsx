@@ -3,7 +3,12 @@
 import { useRouter } from 'next/navigation'
 import { FiLogOut, FiMenu } from 'react-icons/fi'
 import { toast } from 'sonner'
-import { useAuthStore, useLogout } from '@/features/auth'
+import {
+  isSuperAdminRole,
+  useAuthStore,
+  useCurrentAdminRole,
+  useLogout,
+} from '@/features/auth'
 
 interface AdminHeaderProps {
   title: string
@@ -19,7 +24,9 @@ export function AdminHeader({
   onOpenSidebar,
 }: AdminHeaderProps) {
   const router = useRouter()
-  const { role, refreshToken, clearSession } = useAuthStore()
+  const { refreshToken, clearSession } = useAuthStore()
+  const role = useCurrentAdminRole()
+  const isSuperAdmin = isSuperAdminRole(role)
   const logoutMutation = useLogout()
 
   const handleLogout = () => {
@@ -72,7 +79,13 @@ export function AdminHeader({
 
 
           {role && (
-            <span className="hidden rounded-full bg-[#E5F2C5] px-3.5 py-1.5 text-xs font-semibold text-[#1A3419] sm:inline-flex">
+            <span
+              className={`hidden rounded-full px-3.5 py-1.5 text-xs font-semibold sm:inline-flex ${
+                isSuperAdmin
+                  ? 'bg-[#1A3419] text-[#BDE64A]'
+                  : 'bg-[#E5F2C5] text-[#1A3419]'
+              }`}
+            >
               {role}
             </span>
           )}

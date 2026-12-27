@@ -17,6 +17,7 @@ export interface Program {
   durationValueMinutes: string
   currencyName: string
   isActive: boolean
+  displayOrder: number
   createdBy: string
   createdAt: string
   averageRating: number
@@ -56,6 +57,7 @@ export interface CreateProgramDto {
   price: number
   durationValueMinutes: string
   categoryId: number
+  displayOrder?: number | null
   highlights: LocalizedTextFields[]
   includes: LocalizedTextFields[]
   excludes: LocalizedTextFields[]
@@ -63,6 +65,12 @@ export interface CreateProgramDto {
 
 export interface UpdateProgramDto extends CreateProgramDto {
   id: number
+}
+
+export interface ReorderProgramDto {
+  id: number
+  displayOrder: number
+  acceptLanguage?: string
 }
 
 export interface UploadProgramImagesDto {

@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { AdminDrawer } from '@/components/adminComp/Common/AdminDrawer'
@@ -13,9 +12,10 @@ import {
 } from '@/features/programs'
 import type { LocalizedTextFields } from '@/models/common/api'
 import {
-  matchProgramIconOption,
-  PROGRAM_ICON_OPTIONS,
-} from '@/shared/constants/programIcons'
+  formatDisplayOrderOrdinal,
+  parseDisplayOrderInput,
+} from '@/shared/utils/displayOrder'
+import { ProgramIconPicker } from './ProgramIconPicker'
 import {
   linesToLocalizedList,
   ProgramListInputs,
@@ -25,6 +25,7 @@ interface ProgramFormProps {
   open: boolean
   program: Program | null
   locale: string
+  nextDisplayOrder?: number
   onClose: () => void
 }
 
@@ -32,6 +33,7 @@ export function ProgramForm({
   open,
   program,
   locale,
+  nextDisplayOrder = 1,
   onClose,
 }: ProgramFormProps) {
   const isEdit = Boolean(program)
@@ -53,6 +55,9 @@ export function ProgramForm({
   const [price, setPrice] = useState(String(program?.price ?? 0))
   const [duration, setDuration] = useState(
     program?.durationValueMinutes ?? '60'
+  )
+  const [displayOrder, setDisplayOrder] = useState(
+    String(program?.displayOrder ?? nextDisplayOrder)
   )
   const [categoryId, setCategoryId] = useState(
     program?.categoryId ? String(program.categoryId) : ''
@@ -82,6 +87,14 @@ export function ProgramForm({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    const parsedOrder = parseDisplayOrderInput(displayOrder)
+    if (parsedOrder === null) {
+      toast.error('Display order must be a whole number (0 or higher).', {
+        position: 'top-center',
+      })
+      return
+    }
+
     const payload = {
       name,
       description,
@@ -90,6 +103,7 @@ export function ProgramForm({
       price: Number(price) || 0,
       durationValueMinutes: duration.trim(),
       categoryId: Number(resolvedCategoryId) || (categories[0]?.id ?? 0),
+      displayOrder: parsedOrder,
       highlights: linesToLocalizedList(highlightsText),
       includes: linesToLocalizedList(includesText),
       excludes: linesToLocalizedList(excludesText),
@@ -167,7 +181,7 @@ export function ProgramForm({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">
               Time From
@@ -193,67 +207,28 @@ export function ProgramForm({
               className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
             />
           </div>
-        </div>
 
-        <div>
-          <div className="flex items-center justify-between">
+          <div>
             <label className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">
-              Icon
+              Display Order * (
+              {formatDisplayOrderOrdinal(parseDisplayOrderInput(displayOrder))})
             </label>
-            {icon.trim() && (
-              <button
-                type="button"
-                onClick={() => setIcon('')}
-                className="text-[11px] font-semibold text-[#267D32] hover:underline"
-              >
-                Clear
-              </button>
-            )}
+            <input
+              type="number"
+              min={0}
+              step={1}
+              required
+              value={displayOrder}
+              onChange={(e) => setDisplayOrder(e.target.value)}
+              className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
+            />
           </div>
-
-          <div
-            role="radiogroup"
-            aria-label="Program icon"
-            className="mt-2 grid grid-cols-3 gap-2.5 sm:grid-cols-4"
-          >
-            {PROGRAM_ICON_OPTIONS.map((option) => {
-              const selectedOption = matchProgramIconOption(icon)
-              const isSelected = selectedOption?.id === option.id
-
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  onClick={() => setIcon(isSelected ? '' : option.src)}
-                  className={`flex flex-col items-center justify-center rounded-xl border px-2.5 py-3 text-center transition-colors ${
-                    isSelected
-                      ? 'border-[#267D32] bg-[#E5F2C5]/65 text-[#1A3419] ring-1 ring-[#267D32]'
-                      : 'border-[#1A3419]/15 bg-white text-[#1A3419]/80 hover:border-[#267D32]/60 hover:bg-[#F8F8EF]'
-                  }`}
-                >
-                  <Image
-                    src={option.src}
-                    alt={option.label}
-                    width={24}
-                    height={24}
-                    className="h-6 w-6 object-contain"
-                  />
-                  <span className="mt-1.5 text-xs font-medium leading-tight">
-                    {option.label}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-
-          {icon.trim() && !matchProgramIconOption(icon) && (
-            <p className="mt-1.5 text-xs text-[#1A3419]/65">
-              Current custom value: {icon}
-            </p>
-          )}
         </div>
+        <p className="text-xs text-[#1A3419]/65">
+          Lower numbers appear first on the website (1 = 1st, 2 = 2nd, 3 = 3rd).
+        </p>
+
+        <ProgramIconPicker value={icon} onChange={setIcon} />
 
         <ProgramListInputs
           highlights={highlightsText}

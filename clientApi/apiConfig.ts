@@ -1,6 +1,11 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/features/auth/hooks/useAuthStore'
+import {
+  extractTokenIdentity,
+  isAdminManagementEndpoint,
+  isSuperAdminRole,
+} from '@/features/auth/utils/roles'
 import type { RefreshTokenResponse } from '@/models/auth/auth'
 import type { ApiResponse } from '@/models/common/api'
 import { extractApiErrorMessage } from '@/shared/utils/apiError'
@@ -89,7 +94,18 @@ async function refreshAccessToken(): Promise<string> {
 
 apiClient.interceptors.request.use(
   (config) => {
-    const { accessToken } = useAuthStore.getState()
+    const { accessToken, role } = useAuthStore.getState()
+    if (isAdminManagementEndpoint(config.url)) {
+      const effectiveRole =
+        role?.trim() || extractTokenIdentity(accessToken).role
+      if (!accessToken || !isSuperAdminRole(effectiveRole)) {
+        return Promise.reject(
+          new Error(
+            'Access denied. SuperAdmin permission is required for Admin management.'
+          )
+        )
+      }
+    }
     if (accessToken && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${accessToken}`
     }

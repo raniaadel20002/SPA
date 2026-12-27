@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery, type UseQueryOptions } from '@tanstack/react-query'
+import { useResolveEntityIdBySlug } from '@/features/common/hooks/useResolveEntityIdBySlug'
 import { packageFAQsService } from '@/features/packages/services/packageFAQsService'
 import { packagesService } from '@/features/packages/services/packagesService'
 import type {
@@ -11,6 +12,7 @@ import type {
   Package,
   PackageFAQ,
 } from '@/features/packages/types'
+import { normalizeLocale } from '@/shared/i18n'
 import { packageKeys } from './packageKeys'
 
 type PackagesQueryOptions = Omit<
@@ -62,5 +64,32 @@ export function usePackageFAQs(
     queryKey: packageKeys.faqs(params),
     queryFn: () => packageFAQsService.getAll(params),
     ...options,
+  })
+}
+
+export function useResolvePackageIdBySlug(
+  slug: string,
+  acceptLanguage?: string
+) {
+  const activeLocale = normalizeLocale(acceptLanguage)
+
+  return useResolveEntityIdBySlug<Package>({
+    slug,
+    activeLocale,
+    getQueryKey: (locale) =>
+      packageKeys.list({
+        PageNumber: 1,
+        PageSize: 100,
+        includeInactive: false,
+        acceptLanguage: locale,
+      }),
+    fetchList: (locale) =>
+      packagesService.getAll({
+        PageNumber: 1,
+        PageSize: 100,
+        includeInactive: false,
+        acceptLanguage: locale,
+      }),
+    getLabel: (item) => item.name,
   })
 }

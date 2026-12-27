@@ -1,10 +1,28 @@
 'use client'
 
 import { useState } from 'react'
-import { FiEdit2, FiKey, FiPlus, FiTrash2 } from 'react-icons/fi'
+import {
+  FiArrowDown,
+  FiArrowUp,
+  FiEdit2,
+  FiKey,
+  FiPlus,
+  FiTrash2,
+} from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
-import { useAdmins, useDeleteAdmin, type Admin } from '@/features/admins'
+import {
+  useAdmins,
+  useDeleteAdmin,
+  useDemoteAdmin,
+  usePromoteAdmin,
+  type Admin,
+} from '@/features/admins'
+import {
+  isSuperAdminRole,
+  useCurrentAuthIdentity,
+  useIsSuperAdmin,
+} from '@/features/auth'
 import { AdminForm } from '../AdminForm/AdminForm'
 
 type DrawerState =
@@ -12,13 +30,72 @@ type DrawerState =
   | { open: true; mode: 'create' | 'edit' | 'password'; admin: Admin | null }
 
 export function AdminsTable() {
+  const isSuperAdmin = useIsSuperAdmin()
+  const currentIdentity = useCurrentAuthIdentity()
+
   const { data, isLoading } = useAdmins({ PageNumber: 1, PageSize: 50 })
   const deleteMutation = useDeleteAdmin()
+  const promoteMutation = usePromoteAdmin()
+  const demoteMutation = useDemoteAdmin()
   const [drawer, setDrawer] = useState<DrawerState>({ open: false })
 
   const admins = data?.data ?? []
+  const isActionPending =
+    deleteMutation.isPending ||
+    promoteMutation.isPending ||
+    demoteMutation.isPending
+
+  const isCurrentUser = (admin: Admin) =>
+    (currentIdentity.adminId !== null && currentIdentity.adminId === admin.id) ||
+    Boolean(
+      currentIdentity.email &&
+        admin.email &&
+        currentIdentity.email.toLowerCase() === admin.email.trim().toLowerCase()
+    )
+
+  const handlePromote = (admin: Admin) => {
+    if (!isSuperAdmin || isSuperAdminRole(admin.role)) return
+    if (
+      !window.confirm(
+        `Promote ${admin.firstName} ${admin.lastName} to SuperAdmin? They will gain full admin management permissions.`
+      )
+    ) {
+      return
+    }
+    promoteMutation.mutate(admin.id, {
+      onSuccess: (res) => {
+        toast.success(
+          res.message || `${admin.firstName} ${admin.lastName} promoted to SuperAdmin`,
+          { position: 'top-center' }
+        )
+      },
+    })
+  }
+
+  const handleDemote = (admin: Admin) => {
+    if (!isSuperAdmin || !isSuperAdminRole(admin.role)) return
+    const selfNote = isCurrentUser(admin)
+      ? ' Your own SuperAdmin permissions will be removed immediately.'
+      : ''
+    if (
+      !window.confirm(
+        `Demote ${admin.firstName} ${admin.lastName} to regular Admin?${selfNote}`
+      )
+    ) {
+      return
+    }
+    demoteMutation.mutate(admin.id, {
+      onSuccess: (res) => {
+        toast.success(
+          res.message || `${admin.firstName} ${admin.lastName} demoted to Admin`,
+          { position: 'top-center' }
+        )
+      },
+    })
+  }
 
   const handleDelete = (admin: Admin) => {
+    if (!isSuperAdmin) return
     if (!window.confirm(`Delete admin ${admin.firstName} ${admin.lastName}?`)) {
       return
     }
@@ -30,7 +107,11 @@ export function AdminsTable() {
   }
 
   return (
-    <AdminShell title="Admins" subtitle="Manage administrator accounts">
+    <AdminShell
+      title="Admins"
+      subtitle="SuperAdmin-only administrator management and role permissions"
+      requireSuperAdmin
+    >
       <div className="mb-5 flex justify-end">
         <button
           type="button"
@@ -66,64 +147,106 @@ export function AdminsTable() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1A3419]/8">
-                {admins.map((admin) => (
-                  <tr key={admin.id} className="hover:bg-[#F8F8EF]/60">
-                    <td className="px-5 py-3.5 font-medium">
-                      {admin.firstName} {admin.lastName}
-                    </td>
-                    <td className="px-5 py-3.5 text-[#1A3419]/75">
-                      {admin.email}
-                    </td>
-                    <td className="px-5 py-3.5 text-[#1A3419]/75">
-                      {admin.phone}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span className="rounded-full bg-[#E5F2C5] px-2.5 py-0.5 text-xs font-semibold text-[#1A3419]">
-                        {admin.role}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDrawer({ open: true, mode: 'edit', admin })
-                          }
-                          aria-label={`Edit ${admin.firstName}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
+                {admins.map((admin) => {
+                  const targetIsSuperAdmin = isSuperAdminRole(admin.role)
+                  const selfRow = isCurrentUser(admin)
+
+                  return (
+                    <tr key={admin.id} className="hover:bg-[#F8F8EF]/60">
+                      <td className="px-5 py-3.5 font-medium">
+                        <span>
+                          {admin.firstName} {admin.lastName}
+                        </span>
+                        {selfRow && (
+                          <span className="ml-2 rounded-full bg-[#F6F3EC] px-2 py-0.5 text-[10.5px] font-semibold text-[#1A3419]/75">
+                            You
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-[#1A3419]/75">
+                        {admin.email}
+                      </td>
+                      <td className="px-5 py-3.5 text-[#1A3419]/75">
+                        {admin.phone}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            targetIsSuperAdmin
+                              ? 'bg-[#1A3419] text-[#BDE64A]'
+                              : 'bg-[#E5F2C5] text-[#1A3419]'
+                          }`}
                         >
-                          <FiEdit2 size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDrawer({ open: true, mode: 'password', admin })
-                          }
-                          aria-label={`Update password for ${admin.firstName}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
-                        >
-                          <FiKey size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(admin)}
-                          disabled={deleteMutation.isPending}
-                          aria-label={`Delete ${admin.firstName}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
-                        >
-                          <FiTrash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {admin.role}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex flex-wrap justify-end gap-2">
+                          {targetIsSuperAdmin ? (
+                            <button
+                              type="button"
+                              onClick={() => handleDemote(admin)}
+                              disabled={isActionPending}
+                              title={`Demote ${admin.firstName} to Admin`}
+                              className="inline-flex h-8 items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100 disabled:opacity-50"
+                            >
+                              <FiArrowDown size={13} aria-hidden="true" />
+                              <span>Demote</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handlePromote(admin)}
+                              disabled={isActionPending}
+                              title={`Promote ${admin.firstName} to SuperAdmin`}
+                              className="inline-flex h-8 items-center gap-1 rounded-full border border-[#267D32]/35 bg-[#E5F2C5]/75 px-3 text-xs font-semibold text-[#1A3419] transition-colors hover:bg-[#BDE64A] disabled:opacity-50"
+                            >
+                              <FiArrowUp size={13} aria-hidden="true" />
+                              <span>Promote</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDrawer({ open: true, mode: 'edit', admin })
+                            }
+                            aria-label={`Edit ${admin.firstName}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
+                          >
+                            <FiEdit2 size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDrawer({ open: true, mode: 'password', admin })
+                            }
+                            aria-label={`Update password for ${admin.firstName}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1A3419]/15 text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
+                          >
+                            <FiKey size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(admin)}
+                            disabled={isActionPending}
+                            aria-label={`Delete ${admin.firstName}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <FiTrash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
         )}
       </div>
 
-      {drawer.open && (
+      {drawer.open && isSuperAdmin && (
         <AdminForm
           key={`${drawer.mode}-${drawer.admin?.id ?? 'new'}`}
           open={drawer.open}

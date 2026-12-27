@@ -7,6 +7,7 @@ import type {
   ApiResponse,
   GetAllAdminsParams,
 } from '@/features/admins/types'
+import { useIsSuperAdmin } from '@/features/auth'
 import { adminKeys } from './adminKeys'
 
 type AdminsQueryOptions = Omit<
@@ -23,18 +24,27 @@ export function useAdmins(
   params?: GetAllAdminsParams,
   options?: AdminsQueryOptions
 ) {
+  const isSuperAdmin = useIsSuperAdmin()
+
   return useQuery({
     queryKey: adminKeys.list(params),
     queryFn: () => adminsService.getAll(params),
     ...options,
+    enabled: isSuperAdmin && (options?.enabled ?? true),
   })
 }
 
 export function useAdmin(id: number, options?: AdminByIdQueryOptions) {
+  const isSuperAdmin = useIsSuperAdmin()
+
   return useQuery({
     queryKey: adminKeys.detail(id),
     queryFn: () => adminsService.getById(id),
     ...options,
-    enabled: Number.isFinite(id) && id > 0 && (options?.enabled ?? true),
+    enabled:
+      isSuperAdmin &&
+      Number.isFinite(id) &&
+      id > 0 &&
+      (options?.enabled ?? true),
   })
 }

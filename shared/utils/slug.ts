@@ -1,3 +1,5 @@
+import type { LocaleCode } from '@/shared/i18n'
+
 /**
  * Converts a display name or title into a URL-safe, SEO-friendly slug.
  */
@@ -37,4 +39,23 @@ export function matchesSlug(nameOrTitle: string, slug: string): boolean {
 export function parseNumericSlug(slug: string): number | null {
   const parsed = Number(slug)
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null
+}
+
+/**
+ * Ordered fallback locales excluding the active locale, prioritizing English first.
+ */
+export function getFallbackLocales(activeLocale: LocaleCode): LocaleCode[] {
+  return (['en', 'fr', 'de'] as const).filter((code) => code !== activeLocale)
+}
+
+/**
+ * Finds an entity's numeric ID in a localized list by matching its slug.
+ */
+export function findMatchedEntityId<T extends { id: number }>(
+  items: readonly T[] | undefined,
+  slug: string,
+  getLabel: (item: T) => string
+): number | null {
+  if (!items || items.length === 0) return null
+  return items.find((item) => matchesSlug(getLabel(item), slug))?.id ?? null
 }

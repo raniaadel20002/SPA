@@ -3,7 +3,6 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { FiHeart } from 'react-icons/fi'
-import { useWebsiteSettings } from '@/features/settings'
 import { getTranslations } from '@/shared/i18n'
 
 interface WhyChooseUsSectionProps {
@@ -20,10 +19,6 @@ const WHY_ICONS = [
 
 export function WhyChooseUsSection({ local = 'en' }: WhyChooseUsSectionProps) {
   const t = getTranslations(local)
-  const { getVisibleSetting } = useWebsiteSettings()
-
-  const badgeText = getVisibleSetting('why_badge', t.whyChooseUs.badge)
-  const subtitle = getVisibleSetting('why_subtitle', t.whyChooseUs.subtitle)
 
   return (
     <section
@@ -38,17 +33,15 @@ export function WhyChooseUsSection({ local = 'en' }: WhyChooseUsSectionProps) {
           transition={{ duration: 0.5, ease: 'easeOut' }}
           className="mx-auto flex max-w-[980px] flex-col items-center text-center"
         >
-          {badgeText && (
-            <div className="inline-flex h-[40px] items-center gap-2 rounded-full bg-[#E5F2C5] px-5 text-[11.5px] font-bold tracking-[0.14em] text-[#1A3419] uppercase">
-              <FiHeart
-                size={14}
-                strokeWidth={1.8}
-                className="text-[#267D32]"
-                aria-hidden="true"
-              />
-              <span>{badgeText}</span>
-            </div>
-          )}
+          <div className="inline-flex h-[40px] items-center gap-2 rounded-full bg-[#E5F2C5] px-5 text-[11.5px] font-bold tracking-[0.14em] text-[#1A3419] uppercase">
+            <FiHeart
+              size={14}
+              strokeWidth={1.8}
+              className="text-[#267D32]"
+              aria-hidden="true"
+            />
+            <span>{t.whyChooseUs.badge}</span>
+          </div>
 
           <h2
             id="why-choose-us-heading"
@@ -72,11 +65,9 @@ export function WhyChooseUsSection({ local = 'en' }: WhyChooseUsSectionProps) {
             <span className="h-px w-14 bg-[#267D32] sm:w-20" />
           </div>
 
-          {subtitle && (
-            <p className="mt-3.5 text-[14.5px] leading-[1.6] text-[#1A3419] sm:text-[16px]">
-              {subtitle}
-            </p>
-          )}
+          <p className="mt-3.5 text-[14.5px] leading-[1.6] text-[#1A3419] sm:text-[16px]">
+            {t.whyChooseUs.subtitle}
+          </p>
         </motion.div>
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-11 lg:grid-cols-5 lg:gap-5">

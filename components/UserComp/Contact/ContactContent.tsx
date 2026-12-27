@@ -23,29 +23,17 @@ export function ContactContent({ local = 'en' }: ContactContentProps) {
 
   const contactPhone = getVisibleSetting('contact_phone', '+20 123 4567 890')
   const whatsappNumber = getSetting('whatsapp_number', '+20 123 4567 890')
-  const whatsappHoursNote = getVisibleSetting(
-    'whatsapp_hours_note',
-    t.contactPage.whatsappNote
-  )
   const contactEmail = getVisibleSetting(
     'contact_email',
     'info@wellness-hurghada.com'
   )
-  const contactSubtitle = getVisibleSetting(
-    'contact_subtitle',
-    t.contactPage.subtitle
-  )
-  const spaAddress = getVisibleSetting('spa_address', t.contactPage.spaAddress)
-  const spaHours = getVisibleSetting('spa_hours', t.contactPage.spaHours)
-  const salonAddress = getVisibleSetting(
-    'salon_address',
-    t.contactPage.salonAddress
-  )
-  const salonHours = getVisibleSetting('salon_hours', t.contactPage.salonHours)
-  const pickupNote = getVisibleSetting(
-    'contact_pickup_note',
-    t.contactPage.pickupNote
-  )
+  const whatsappHoursNote = t.contactPage.whatsappNote
+  const contactSubtitle = t.contactPage.subtitle
+  const spaAddress = t.contactPage.spaAddress
+  const spaHours = t.contactPage.spaHours
+  const salonAddress = t.contactPage.salonAddress
+  const salonHours = t.contactPage.salonHours
+  const pickupNote = t.contactPage.pickupNote
 
   const contactDetails = [
     contactPhone && {

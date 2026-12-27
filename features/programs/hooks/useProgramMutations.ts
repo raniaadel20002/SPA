@@ -17,6 +17,7 @@ import type {
   ProgramFAQ,
   ProgramImage,
   ProgramImageActionParams,
+  ReorderProgramDto,
   UpdateProgramDto,
   UpdateProgramFAQDto,
   UploadProgramImagesDto,
@@ -60,6 +61,15 @@ export function useUpdateProgram(
   >
 ) {
   return useProgramMutation(programsService.update, options)
+}
+
+export function useReorderProgram(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<Program>, Error, ReorderProgramDto>,
+    'mutationFn'
+  >
+) {
+  return useProgramMutation(programsService.reorder, options)
 }
 
 export function useDeactivateProgram(

@@ -3,6 +3,12 @@
 import { toast } from 'sonner'
 import { AdminDrawer } from '@/components/adminComp/Common/AdminDrawer'
 import {
+  BOOKING_FLOW_NOTE,
+  canConfirmBooking,
+  canFinishBooking,
+  getBookingStatusInfo,
+  getConfirmDisabledReason,
+  getFinishDisabledReason,
   useConfirmBooking,
   useFinishBooking,
   type Booking,
@@ -22,19 +28,44 @@ export function BookingDetails({
   const confirmMutation = useConfirmBooking()
   const finishMutation = useFinishBooking()
 
+  const statusInfo = getBookingStatusInfo(booking.status)
+  const allowConfirm = canConfirmBooking(booking.status)
+  const allowFinish = canFinishBooking(booking.status)
+  const isMutating = confirmMutation.isPending || finishMutation.isPending
+
   const handleConfirm = () => {
+    if (!allowConfirm) {
+      toast.error(
+        getConfirmDisabledReason(booking.status) ??
+          'Only Pending bookings can be Confirmed.',
+        { position: 'top-center' }
+      )
+      return
+    }
     confirmMutation.mutate(booking.id, {
       onSuccess: () => {
-        toast.success('Booking confirmed', { position: 'top-center' })
+        toast.success('Booking confirmed (awaiting arrival, no payment)', {
+          position: 'top-center',
+        })
         onClose()
       },
     })
   }
 
   const handleFinish = () => {
+    if (!allowFinish) {
+      toast.error(
+        getFinishDisabledReason(booking.status) ??
+          'Only Pending or Confirmed bookings can be Finished.',
+        { position: 'top-center' }
+      )
+      return
+    }
     finishMutation.mutate(booking.id, {
       onSuccess: () => {
-        toast.success('Booking marked as finished', { position: 'top-center' })
+        toast.success('Booking finished (service delivered and paid)', {
+          position: 'top-center',
+        })
         onClose()
       },
     })
@@ -44,10 +75,29 @@ export function BookingDetails({
     <AdminDrawer
       open={open}
       title={`Booking #${booking.id}`}
-      subtitle={`${booking.firstName} ${booking.lastName} · ${booking.status}`}
+      subtitle={`${booking.firstName} ${booking.lastName} · ${statusInfo.label}`}
       onClose={onClose}
     >
       <div className="space-y-5 text-sm text-[#1A3419]">
+        <div className="rounded-2xl border border-[#1A3419]/10 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10.5px] font-semibold tracking-wider text-[#1A3419]/55 uppercase">
+              Current Status
+            </p>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusInfo.badgeClass}`}
+            >
+              {statusInfo.label}
+            </span>
+          </div>
+          <p className="mt-2 text-xs font-medium text-[#1A3419]">
+            {statusInfo.description}
+          </p>
+          <p className="mt-1 text-[11px] text-[#1A3419]/65">
+            {BOOKING_FLOW_NOTE}
+          </p>
+        </div>
+
         <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#1A3419]/10 bg-white p-4">
           <div>
             <p className="text-[10.5px] font-semibold tracking-wider text-[#1A3419]/55 uppercase">
@@ -127,22 +177,30 @@ export function BookingDetails({
           >
             Close
           </button>
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={confirmMutation.isPending}
-            className="h-10 rounded-full bg-[#267D32] px-5 text-xs font-semibold text-white hover:bg-[#1A3419] disabled:opacity-50"
-          >
-            {confirmMutation.isPending ? 'Confirming...' : 'Confirm'}
-          </button>
-          <button
-            type="button"
-            onClick={handleFinish}
-            disabled={finishMutation.isPending}
-            className="h-10 rounded-full bg-[#1A3419] px-5 text-xs font-semibold text-white hover:bg-[#267D32] disabled:opacity-50"
-          >
-            {finishMutation.isPending ? 'Finishing...' : 'Finish'}
-          </button>
+          {allowConfirm && (
+            <button
+              type="button"
+              onClick={handleConfirm}
+              disabled={isMutating}
+              className="h-10 rounded-full bg-[#267D32] px-5 text-xs font-semibold text-white hover:bg-[#1A3419] disabled:opacity-50"
+            >
+              {confirmMutation.isPending
+                ? 'Confirming...'
+                : 'Confirm (Awaiting Arrival)'}
+            </button>
+          )}
+          {allowFinish && (
+            <button
+              type="button"
+              onClick={handleFinish}
+              disabled={isMutating}
+              className="h-10 rounded-full bg-[#1A3419] px-5 text-xs font-semibold text-white hover:bg-[#267D32] disabled:opacity-50"
+            >
+              {finishMutation.isPending
+                ? 'Finishing...'
+                : 'Finish (Delivered & Paid)'}
+            </button>
+          )}
         </div>
       </div>
     </AdminDrawer>

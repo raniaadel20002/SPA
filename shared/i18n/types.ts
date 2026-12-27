@@ -40,6 +40,9 @@ export interface TranslationDictionary {
     defaultAccent: string
     defaultDescription: string
     exploreButton: string
+    previousSlide: string
+    nextSlide: string
+    slidePrefix: string
     highlights: ReadonlyArray<{ lineOne: string; lineTwo: string }>
   }
   packagesSection: {
@@ -48,6 +51,7 @@ export interface TranslationDictionary {
     subtitle: string
     empty: string
     bookNow: string
+    moreLabel: string
   }
   packageDetails: {
     notFoundTitle: string
@@ -155,6 +159,14 @@ export interface TranslationDictionary {
     empty: string
     highlights: ReadonlyArray<string>
   }
+  packagesPage: {
+    breadcrumbHome: string
+    breadcrumbPackages: string
+    headingBefore: string
+    headingAccent: string
+    subtitle: string
+    empty: string
+  }
   programDetails: {
     notFoundTitle: string
     notFoundDescription: string
@@ -251,6 +263,21 @@ export interface TranslationDictionary {
     subtitle: string
     cta: string
     empty: string
+  }
+  faqsPage: {
+    breadcrumbHome: string
+    breadcrumbFaqs: string
+    eyebrow: string
+    headingBefore: string
+    headingAccent: string
+    subtitle: string
+    searchPlaceholder: string
+    searchAria: string
+    empty: string
+    noMatches: string
+    contactHeading: string
+    contactBody: string
+    contactCta: string
   }
   aboutPage: {
     eyebrow: string
@@ -363,6 +390,7 @@ export interface TranslationDictionary {
     emptyCheckoutDescription: string
     backToCart: string
     validationRequired: string
+    validationPastDate: string
     entityTypePendingNotice: string
     entityTypePendingError: string
     successTitle: string

@@ -3,16 +3,18 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
 import { FiChevronRight, FiImage, FiLink2, FiShare2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import { BlogCard } from '@/components/UserComp/Home/Blogs/BlogCard'
-import { useBlog, useBlogs } from '@/features/blogs'
+import { useBlog, useResolveBlogIdBySlug } from '@/features/blogs'
 import { usePrograms } from '@/features/programs'
-import { getTranslations } from '@/shared/i18n'
+import { getTranslations, normalizeLocale } from '@/shared/i18n'
+import { sortByDisplayOrder } from '@/shared/utils/displayOrder'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
-import { matchesSlug, parseNumericSlug, toSlug } from '@/shared/utils/slug'
+import { matchesSlug, toSlug } from '@/shared/utils/slug'
 
 interface BlogDetailsProps {
   local?: string
@@ -27,44 +29,44 @@ function formatCurrency(currencyName?: string): string {
 }
 
 export function BlogDetails({ local = 'en', slug }: BlogDetailsProps) {
-  const t = getTranslations(local)
-  const numericId = parseNumericSlug(slug)
+  const router = useRouter()
+  const activeLocale = normalizeLocale(local)
+  const t = getTranslations(activeLocale)
 
   const [coverFailed, setCoverFailed] = useState(false)
   const [activeSectionId, setActiveSectionId] = useState<number | null>(null)
 
-  const { data: relatedData, isLoading: isListLoading } = useBlogs({
-    PageNumber: 1,
-    PageSize: 100,
-    acceptLanguage: local,
-  })
+  const {
+    id: blogId,
+    numericId,
+    isResolving,
+    primaryData: relatedData,
+  } = useResolveBlogIdBySlug(slug, activeLocale)
 
-  const matchedBlog = useMemo(() => {
-    if (numericId !== null) return null
-    return (
-      (relatedData?.data ?? []).find((item) => matchesSlug(item.title, slug)) ??
-      null
-    )
-  }, [numericId, relatedData?.data, slug])
-
-  const blogId = numericId ?? matchedBlog?.id ?? 0
   const isValidId = blogId > 0
 
   const { data: blogData, isLoading: isDetailLoading } = useBlog(
-    { id: blogId, acceptLanguage: local },
+    { id: blogId, acceptLanguage: activeLocale },
     { enabled: isValidId }
   )
 
-  const isLoading =
-    (numericId === null && isListLoading) || (isValidId && isDetailLoading)
+  const isLoading = isResolving || (isValidId && isDetailLoading)
   const { data: programsData } = usePrograms({
     PageNumber: 1,
     PageSize: 1,
     includeInactive: false,
-    acceptLanguage: local,
+    acceptLanguage: activeLocale,
   })
 
   const blog = blogData?.data ?? null
+
+  useEffect(() => {
+    if (numericId !== null || !blog?.title) return
+    if (matchesSlug(blog.title, slug)) return
+    router.replace(`/${local}/blogs/${toSlug(blog.title)}`, {
+      scroll: false,
+    })
+  }, [blog?.title, local, numericId, router, slug])
   const sections = useMemo(() => {
     if (!blog?.blogSections) return []
     return [...blog.blogSections].sort(
@@ -77,7 +79,10 @@ export function BlogDetails({ local = 'en', slug }: BlogDetailsProps) {
     return items.filter((item) => item.id !== blogId).slice(0, 3)
   }, [relatedData, blogId])
 
-  const featuredProgram = programsData?.data?.[0] ?? null
+  const featuredProgram = useMemo(
+    () => sortByDisplayOrder(programsData?.data ?? [])[0] ?? null,
+    [programsData?.data]
+  )
   const resolvedCover = resolveMediaUrl(blog?.imageUrl)
   const coverSrc = resolvedCover && !coverFailed ? resolvedCover : null
   const isRemoteCover = Boolean(coverSrc && /^https?:\/\//i.test(coverSrc))

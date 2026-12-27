@@ -1,124 +1,193 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { FiArrowRight } from 'react-icons/fi'
-import apiClient from '@/clientApi/apiConfig'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import { useHeroImages } from '@/features/hero-images'
-import { getTranslations } from '@/shared/i18n'
+import { getTranslations, normalizeLocale } from '@/shared/i18n'
+import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
+import {
+  HeroHighlightsBar,
+  HeroMediaFrame,
+  splitHeroHeading,
+  type HeroSlide,
+} from './HeroMedia'
+import { HeroSliderControls } from './HeroSliderControls'
 
 interface HeroSectionProps {
   local?: string
 }
 
 const DEFAULT_HERO_IMAGE = '/home/hero/default.png'
-
-const FEATURE_HIGHLIGHT_ICONS = [
-  '/home/hero/Lotus icon (1).svg',
-  '/home/hero/Leaf.svg',
-  '/home/hero/Therapist in lotus pose.svg',
-] as const
-
-function resolveHeroImageUrl(rawUrl?: string | null): string | null {
-  const trimmed = rawUrl?.trim()
-  if (!trimmed) return null
-  if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
-    return trimmed
-  }
-  const baseUrl = apiClient.defaults.baseURL
-  if (!baseUrl) {
-    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
-  }
-  try {
-    return new URL(trimmed, baseUrl).toString()
-  } catch {
-    return trimmed
-  }
-}
-
-function splitHeading(
-  rawTitle: string | null | undefined,
-  defaultPrimary: string,
-  defaultAccent: string
-): {
-  primary: string
-  accent: string
-} {
-  const trimmed = rawTitle?.trim()
-  if (!trimmed) {
-    return {
-      primary: defaultPrimary,
-      accent: defaultAccent,
-    }
-  }
-
-  const lines = trimmed
-    .split(/\r?\n/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-  if (lines.length >= 2) {
-    return {
-      primary: lines[0],
-      accent: lines.slice(1).join(' '),
-    }
-  }
-
-  const words = trimmed.split(/\s+/)
-  if (words.length >= 3) {
-    const splitIndex = Math.ceil(words.length / 2)
-    return {
-      primary: words.slice(0, splitIndex).join(' '),
-      accent: words.slice(splitIndex).join(' '),
-    }
-  }
-
-  if (words.length === 2) {
-    return { primary: words[0], accent: words[1] }
-  }
-
-  return { primary: trimmed, accent: '' }
-}
+const SLIDE_INTERVAL_MS = 3000
 
 export function HeroSection({ local = 'en' }: HeroSectionProps) {
-  const t = getTranslations(local)
-  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
-  const { data } = useHeroImages({ acceptLanguage: local })
+  const locale = normalizeLocale(local)
+  const t = getTranslations(locale)
+  const prefersReducedMotion = useReducedMotion()
 
-  const activeHero = useMemo(() => {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [failedUrls, setFailedUrls] = useState<Record<string, true>>({})
+  const [loadedUrls, setLoadedUrls] = useState<Record<string, true>>({})
+
+  const { data, isPending } = useHeroImages({
+    PageNumber: 1,
+    PageSize: 50,
+    acceptLanguage: locale,
+  })
+
+  const heroSlides = useMemo<HeroSlide[]>(() => {
     const items = data?.data
-    if (!Array.isArray(items) || items.length === 0) return null
-    const sorted = [...items].sort((a, b) => a.displayOrder - b.displayOrder)
-    return sorted[0] ?? null
+    if (!Array.isArray(items) || items.length === 0) return []
+
+    return [...items]
+      .sort(
+        (a, b) =>
+          a.displayOrder - b.displayOrder ||
+          a.createdAt.localeCompare(b.createdAt)
+      )
+      .map((item) => {
+        const resolvedUrl = resolveMediaUrl(item.imageUrl)
+        if (!resolvedUrl) return null
+        return { ...item, resolvedUrl }
+      })
+      .filter((item): item is HeroSlide => item !== null)
   }, [data])
 
-  const backendImageUrl = useMemo(
-    () => resolveHeroImageUrl(activeHero?.imageUrl),
-    [activeHero]
-  )
+  const slideCount = heroSlides.length
+  const safeIndex = slideCount > 0 ? activeIndex % slideCount : 0
+  const activeSlide = heroSlides[safeIndex] ?? null
 
-  const heroImageSrc =
-    backendImageUrl && failedImageUrl !== backendImageUrl
-      ? backendImageUrl
-      : DEFAULT_HERO_IMAGE
+  useEffect(() => {
+    if (heroSlides.length === 0) return
 
-  const isRemoteImage = /^https?:\/\//i.test(heroImageSrc)
-  const heading = splitHeading(
-    activeHero?.title,
+    let active = true
+    const preloaded: HTMLImageElement[] = []
+
+    for (const slide of heroSlides) {
+      const url = slide.resolvedUrl
+      if (!/^https?:\/\//i.test(url)) continue
+
+      const img = new window.Image()
+      const markLoaded = () => {
+        if (!active) return
+        setLoadedUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }))
+      }
+      img.onload = markLoaded
+      img.src = url
+      if (img.complete && img.naturalWidth > 0) {
+        queueMicrotask(markLoaded)
+      }
+      preloaded.push(img)
+    }
+
+    return () => {
+      active = false
+      for (const img of preloaded) {
+        img.onload = null
+      }
+    }
+  }, [heroSlides])
+
+  const handlePrev = () => {
+    if (slideCount <= 1) return
+    setActiveIndex((prev) => {
+      const current = ((prev % slideCount) + slideCount) % slideCount
+      return (current - 1 + slideCount) % slideCount
+    })
+  }
+
+  const handleNext = () => {
+    if (slideCount <= 1) return
+    setActiveIndex((prev) => {
+      const current = ((prev % slideCount) + slideCount) % slideCount
+      return (current + 1) % slideCount
+    })
+  }
+
+  const handleSelect = (index: number) => {
+    if (slideCount <= 1) return
+    setActiveIndex(Math.max(0, Math.min(index, slideCount - 1)))
+  }
+
+  useEffect(() => {
+    if (slideCount <= 1) {
+      return
+    }
+    const timer = window.setTimeout(() => {
+      setActiveIndex((prev) => (prev + 1) % slideCount)
+    }, SLIDE_INTERVAL_MS)
+    return () => window.clearTimeout(timer)
+  }, [slideCount, safeIndex])
+
+  const showFallbackDefault = !isPending && slideCount === 0
+  const slideUrl = activeSlide?.resolvedUrl ?? null
+  const isSlideBroken = slideUrl ? Boolean(failedUrls[slideUrl]) : false
+
+  const heroImageSrc = isPending
+    ? null
+    : slideUrl && !isSlideBroken
+      ? slideUrl
+      : showFallbackDefault || isSlideBroken
+        ? DEFAULT_HERO_IMAGE
+        : null
+
+  const isRemoteImage = heroImageSrc
+    ? /^https?:\/\//i.test(heroImageSrc)
+    : false
+  const isImageReady = heroImageSrc
+    ? !isRemoteImage || Boolean(loadedUrls[heroImageSrc])
+    : false
+
+  const heading = splitHeroHeading(
+    activeSlide?.title,
     t.hero.defaultPrimary,
     t.hero.defaultAccent
   )
   const description =
-    activeHero?.description?.trim() || t.hero.defaultDescription
+    activeSlide?.description?.trim() || t.hero.defaultDescription
   const imageAlt =
-    activeHero?.title?.trim() || 'Lotus Spa Hurghada luxury wellness treatment'
+    activeSlide?.title?.trim() || 'Lotus Spa Hurghada luxury wellness treatment'
 
-  const handleImageError = () => {
-    if (backendImageUrl && heroImageSrc === backendImageUrl) {
-      setFailedImageUrl(backendImageUrl)
+  const handleImageLoad = (loadedUrl: string) => {
+    if (/^https?:\/\//i.test(loadedUrl)) {
+      setLoadedUrls((prev) =>
+        prev[loadedUrl] ? prev : { ...prev, [loadedUrl]: true }
+      )
     }
+  }
+
+  const handleImageError = (failedUrl: string) => {
+    if (/^https?:\/\//i.test(failedUrl)) {
+      setFailedUrls((prev) =>
+        prev[failedUrl] ? prev : { ...prev, [failedUrl]: true }
+      )
+    }
+  }
+
+  const sharedMediaProps = {
+    slideKey: activeSlide?.id ?? heroImageSrc ?? 'hero-empty',
+    heroImageSrc,
+    imageAlt,
+    isRemoteImage,
+    isImageReady,
+    prefersReducedMotion,
+    onLoad: handleImageLoad,
+    onError: handleImageError,
+  }
+
+  const controlsProps = {
+    total: slideCount,
+    activeIndex: safeIndex,
+    onPrev: handlePrev,
+    onNext: handleNext,
+    onSelect: handleSelect,
+    previousLabel: t.hero.previousSlide,
+    nextLabel: t.hero.nextSlide,
+    slidePrefix: t.hero.slidePrefix,
   }
 
   return (
@@ -132,28 +201,18 @@ export function HeroSection({ local = 'en' }: HeroSectionProps) {
         className="pointer-events-none absolute top-[96px] left-0 z-10 hidden w-[74px] select-none sm:block lg:top-[116px] lg:w-[112px] xl:w-[122px]"
       />
 
-      <div className="pointer-events-none absolute top-[140px] right-0 z-0 hidden h-[493px] w-[59%] overflow-hidden lg:block xl:w-[57%]">
-        <Image
-          src={heroImageSrc}
-          alt={imageAlt}
-          fill
-          preload
-          unoptimized={isRemoteImage}
-          sizes="59vw"
-          onError={handleImageError}
-          className="object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(to_right,#F8F8EF_0%,rgba(248,248,239,0.85)_14%,transparent_40%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(to_bottom,#F8F8EF_0%,transparent_12%,transparent_88%,#F8F8EF_100%)]"
+      <div className="pointer-events-none absolute top-[140px] right-0 z-0 hidden h-[493px] w-[59%] overflow-hidden bg-[#E5F2C5]/25 lg:block xl:w-[57%]">
+        <HeroMediaFrame {...sharedMediaProps} sizes="59vw" showEdgeGradients />
+      </div>
+
+      <div className="pointer-events-none absolute top-[140px] right-0 z-30 hidden h-[493px] w-[59%] lg:block xl:w-[57%]">
+        <HeroSliderControls
+          {...controlsProps}
+          className="absolute right-8 bottom-7 xl:right-[104px]"
         />
       </div>
 
-      <Navbar local={local} />
+      <Navbar local={locale} />
 
       <div className="relative z-20 mx-auto max-w-[1640px] px-5 pt-6 sm:px-8 sm:pt-10 lg:px-16 lg:pt-[68px] xl:px-[104px]">
         <motion.div
@@ -173,21 +232,40 @@ export function HeroSection({ local = 'en' }: HeroSectionProps) {
             <span>{t.hero.badge}</span>
           </div>
 
-          <h1 className="mt-6 font-serif text-[46px] leading-[1.03] font-bold tracking-[-0.01em] text-[#1A3419] sm:text-[64px] lg:text-[98px]">
-            {heading.primary}
-            {heading.accent && (
-              <span className="block font-bold text-[#267D32] italic">
-                {heading.accent}
-              </span>
-            )}
-          </h1>
+          {isPending ? (
+            <div
+              aria-hidden="true"
+              className="mt-6 w-full max-w-[480px] space-y-4"
+            >
+              <div className="mx-auto h-12 w-4/5 animate-pulse rounded-2xl bg-[#E5F2C5]/55 sm:h-16 lg:mx-0" />
+              <div className="mx-auto h-12 w-3/5 animate-pulse rounded-2xl bg-[#E5F2C5]/45 sm:h-16 lg:mx-0" />
+              <div className="mx-auto mt-6 h-5 w-full animate-pulse rounded-full bg-[#E5F2C5]/40 lg:mx-0" />
+              <div className="mx-auto h-5 w-3/4 animate-pulse rounded-full bg-[#E5F2C5]/35 lg:mx-0" />
+            </div>
+          ) : (
+            <motion.div
+              key={activeSlide?.id ?? `default-${locale}`}
+              initial={prefersReducedMotion ? false : { opacity: 0.4, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            >
+              <h1 className="mt-6 font-serif text-[46px] leading-[1.03] font-bold tracking-[-0.01em] text-[#1A3419] sm:text-[64px] lg:text-[98px]">
+                {heading.primary}
+                {heading.accent && (
+                  <span className="block font-bold text-[#267D32] italic">
+                    {heading.accent}
+                  </span>
+                )}
+              </h1>
 
-          <p className="mt-6 max-w-[430px] text-[15.5px] leading-[1.65] text-[#1A3419] sm:text-[20px]">
-            {description}
-          </p>
+              <p className="mt-6 max-w-[430px] text-[15.5px] leading-[1.65] text-[#1A3419] sm:text-[20px]">
+                {description}
+              </p>
+            </motion.div>
+          )}
 
           <Link
-            href={`/${local}/programs`}
+            href={`/${locale}/programs`}
             className="mt-7 inline-flex h-[54px] items-center justify-center gap-3 rounded-full bg-[#267D32] px-7 text-[15px] font-bold text-white transition-colors hover:bg-[#1A3419]"
           >
             <span>{t.hero.exploreButton}</span>
@@ -195,39 +273,18 @@ export function HeroSection({ local = 'en' }: HeroSectionProps) {
           </Link>
         </motion.div>
 
-        <div className="relative mx-auto mt-8 aspect-[16/10] w-full max-w-[600px] overflow-hidden rounded-3xl shadow-sm lg:hidden">
-          <Image
-            src={heroImageSrc}
-            alt={imageAlt}
-            fill
-            preload
-            unoptimized={isRemoteImage}
+        <div className="relative mx-auto mt-8 aspect-[16/10] w-full max-w-[600px] overflow-hidden rounded-3xl bg-[#E5F2C5]/25 shadow-sm lg:hidden">
+          <HeroMediaFrame
+            {...sharedMediaProps}
             sizes="(max-width: 1024px) 100vw, 600px"
-            onError={handleImageError}
-            className="object-cover object-center"
+          />
+          <HeroSliderControls
+            {...controlsProps}
+            className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2"
           />
         </div>
 
-        <div className="relative z-20 mx-auto mt-8 grid max-w-[711px] grid-cols-1 divide-y divide-[#267D32]/32 rounded-[70px] bg-[#FFFFFF]/72 px-5 py-3 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 sm:py-4 lg:mt-[58px]">
-          {t.hero.highlights.map((item, idx) => (
-            <div
-              key={item.lineOne}
-              className="flex items-center justify-center gap-3 py-2.5 sm:px-4 sm:py-0"
-            >
-              <Image
-                src={FEATURE_HIGHLIGHT_ICONS[idx] ?? FEATURE_HIGHLIGHT_ICONS[0]}
-                alt=""
-                width={36}
-                height={36}
-                className="h-9 w-9 shrink-0"
-              />
-              <div className="text-left text-[13.5px] leading-[1.3] font-semibold text-[#1A3419]">
-                <span className="block">{item.lineOne}</span>
-                <span className="block">{item.lineTwo}</span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <HeroHighlightsBar items={t.hero.highlights} />
       </div>
     </section>
   )

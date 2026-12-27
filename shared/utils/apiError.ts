@@ -3,6 +3,8 @@ import type { ProblemDetails } from '@/models/common/api'
 
 const SESSION_EXPIRED_FALLBACK_MESSAGE =
   'Your session has expired. Please log in again.'
+const FORBIDDEN_FALLBACK_MESSAGE =
+  'Access denied. SuperAdmin permission is required for this action.'
 const NETWORK_FALLBACK_MESSAGE =
   'Unable to reach the server. Please check your connection and try again.'
 const SERVER_FALLBACK_MESSAGE =
@@ -96,6 +98,12 @@ export function extractApiErrorMessage(error: unknown): string {
       return (
         extractResponseMessage(error.response?.data) ??
         SESSION_EXPIRED_FALLBACK_MESSAGE
+      )
+    }
+
+    if (status === 403) {
+      return (
+        extractResponseMessage(error.response?.data) ?? FORBIDDEN_FALLBACK_MESSAGE
       )
     }
 

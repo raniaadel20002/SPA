@@ -1,5 +1,10 @@
 export { packageKeys } from './hooks/packageKeys'
-export { usePackage, usePackageFAQs, usePackages } from './hooks/usePackages'
+export {
+  usePackage,
+  usePackageFAQs,
+  usePackages,
+  useResolvePackageIdBySlug,
+} from './hooks/usePackages'
 export {
   useCreatePackage,
   useCreatePackageFAQ,
@@ -7,6 +12,7 @@ export {
   useDeletePackageFAQ,
   useDeletePackageImage,
   useReactivatePackage,
+  useReorderPackage,
   useSetPrimaryPackageImage,
   useUpdatePackage,
   useUpdatePackageFAQ,

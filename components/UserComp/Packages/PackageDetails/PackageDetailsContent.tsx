@@ -3,21 +3,22 @@
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
 import { FiCheck, FiChevronRight, FiImage, FiMinus, FiPlus, FiStar, FiX } from 'react-icons/fi'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import {
   enrichPackagePrograms,
   usePackage,
   usePackageFAQs,
-  usePackages,
+  useResolvePackageIdBySlug,
 } from '@/features/packages'
 import { usePrograms } from '@/features/programs'
 import { usePackageReviewAverage } from '@/features/reviews'
 import { resolveProgramIconSrc } from '@/shared/constants/programIcons'
-import { getTranslations } from '@/shared/i18n'
+import { getTranslations, normalizeLocale } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
-import { matchesSlug, parseNumericSlug } from '@/shared/utils/slug'
+import { matchesSlug, toSlug } from '@/shared/utils/slug'
 import { PackageBookingSidebar } from './PackageBookingSidebar'
 import { PackageGallery } from './PackageGallery'
 import { PackageReviewsSection } from './PackageReviewsSection'
@@ -38,22 +39,14 @@ export function PackageDetailsContent({
   slug,
   local = 'en',
 }: PackageDetailsContentProps) {
-  const t = getTranslations(local)
-  const numericId = parseNumericSlug(slug)
-  const { data: listData, isLoading: isListLoading } = usePackages(
-    { PageNumber: 1, PageSize: 100, includeInactive: false, acceptLanguage: local },
-    { enabled: numericId === null }
-  )
-
-  const matchedPackage = useMemo(() => {
-    if (numericId !== null) return null
-    return (
-      (listData?.data ?? []).find((item) => matchesSlug(item.name, slug)) ??
-      null
-    )
-  }, [listData?.data, numericId, slug])
-
-  const packageId = numericId ?? matchedPackage?.id ?? 0
+  const router = useRouter()
+  const activeLocale = normalizeLocale(local)
+  const t = getTranslations(activeLocale)
+  const {
+    id: packageId,
+    numericId,
+    isResolving,
+  } = useResolvePackageIdBySlug(slug, activeLocale)
 
   const {
     data,
@@ -62,7 +55,7 @@ export function PackageDetailsContent({
   } = usePackage(
     {
       id: packageId,
-      acceptLanguage: local,
+      acceptLanguage: activeLocale,
     },
     { enabled: packageId > 0 }
   )
@@ -71,7 +64,7 @@ export function PackageDetailsContent({
       PackageId: packageId,
       PageNumber: 1,
       PageSize: 50,
-      acceptLanguage: local,
+      acceptLanguage: activeLocale,
     },
     { enabled: packageId > 0 }
   )
@@ -79,16 +72,28 @@ export function PackageDetailsContent({
     enabled: packageId > 0,
   })
   const { data: programsData } = usePrograms(
-    { PageNumber: 1, PageSize: 100, includeInactive: true, acceptLanguage: local },
+    {
+      PageNumber: 1,
+      PageSize: 100,
+      includeInactive: true,
+      acceptLanguage: activeLocale,
+    },
     { enabled: packageId > 0 }
   )
 
-  const isLoading =
-    (numericId === null && isListLoading) || (packageId > 0 && isDetailLoading)
+  const isLoading = isResolving || (packageId > 0 && isDetailLoading)
 
   const [openFaqId, setOpenFaqId] = useState<number | null>(null)
   const pkg = data?.data
   const faqs = faqsData?.data ?? []
+
+  useEffect(() => {
+    if (numericId !== null || !pkg?.name) return
+    if (matchesSlug(pkg.name, slug)) return
+    router.replace(`/${local}/packages/${toSlug(pkg.name)}`, {
+      scroll: false,
+    })
+  }, [local, numericId, pkg?.name, router, slug])
 
   const enrichedPrograms = useMemo(
     () => enrichPackagePrograms(pkg?.programs, programsData?.data),
@@ -168,7 +173,7 @@ export function PackageDetailsContent({
             {t.packageDetails.breadcrumbHome}
           </Link>
           <FiChevronRight size={13} aria-hidden="true" />
-          <Link href={`/${local}#packages`} className="hover:text-[#267D32]">
+          <Link href={`/${local}/packages`} className="hover:text-[#267D32]">
             {t.packageDetails.breadcrumbPackages}
           </Link>
           <FiChevronRight size={13} aria-hidden="true" />

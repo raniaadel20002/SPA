@@ -17,6 +17,7 @@ import {
 } from 'react-icons/fi'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import { useAdmins } from '@/features/admins'
+import { useIsSuperAdmin } from '@/features/auth'
 import { useBlogs } from '@/features/blogs'
 import { useBookings } from '@/features/bookings'
 import { useCategories } from '@/features/categories'
@@ -33,6 +34,7 @@ import { useSettings } from '@/features/settings'
 
 export function DashboardOverview() {
   const [locale, setLocale] = useState('en')
+  const isSuperAdmin = useIsSuperAdmin()
 
   const heroQuery = useHeroImages({ acceptLanguage: locale })
   const categoriesQuery = useCategories({
@@ -137,13 +139,17 @@ export function DashboardOverview() {
       href: '/admin/settings',
       icon: FiSettings,
     },
-    {
-      label: 'Admins',
-      count: adminsQuery.data?.data?.length,
-      isLoading: adminsQuery.isLoading,
-      href: '/admin/admins',
-      icon: FiShield,
-    },
+    ...(isSuperAdmin
+      ? [
+          {
+            label: 'Admins',
+            count: adminsQuery.data?.data?.length,
+            isLoading: adminsQuery.isLoading,
+            href: '/admin/admins',
+            icon: FiShield,
+          },
+        ]
+      : []),
   ] as const
 
   return (
@@ -184,36 +190,6 @@ export function DashboardOverview() {
           )
         })}
       </div>
-
-      <section className="mt-8 rounded-2xl border border-[#1A3419]/10 bg-white/75 p-6">
-        <h2 className="font-serif text-[24px] font-medium text-[#1A3419]">
-          Awaiting Backend Support
-        </h2>
-        <p className="mt-1.5 text-sm text-[#1A3419]/75">
-          The following modules from the architecture reference do not have
-          backend API specifications yet and are not populated with mock data:
-        </p>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {[
-            {
-              name: 'Project Reviews',
-              detail:
-                'Package and program reviews are connected; overall project reviews API is still pending.',
-            },
-          ].map((item) => (
-            <div
-              key={item.name}
-              className="rounded-xl border border-[#1A3419]/10 bg-[#F8F8EF] p-4"
-            >
-              <p className="text-sm font-semibold text-[#1A3419]">
-                {item.name}
-              </p>
-              <p className="mt-1 text-xs text-[#1A3419]/65">{item.detail}</p>
-            </div>
-          ))}
-        </div>
-      </section>
     </AdminShell>
   )
 }

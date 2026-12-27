@@ -1,5 +1,5 @@
 export { blogKeys } from './hooks/blogKeys'
-export { useBlog, useBlogs } from './hooks/useBlogs'
+export { useBlog, useBlogs, useResolveBlogIdBySlug } from './hooks/useBlogs'
 export {
   useCreateBlog,
   useDeleteBlog,

@@ -37,6 +37,7 @@ export interface Package {
   priceAfterDiscount: number
   currencyName: string
   isActive: boolean
+  displayOrder: number
   createdBy: string
   createdAt: string
   primaryImage: string
@@ -61,6 +62,7 @@ export interface CreatePackageDto {
   name: LocalizedTextFields
   description: LocalizedTextFields
   priceAfterDiscount: number
+  displayOrder?: number | null
   programIds: number[]
 }
 
@@ -69,7 +71,14 @@ export interface UpdatePackageDto {
   name: LocalizedTextFields
   description: LocalizedTextFields
   priceAfterDiscount: number
+  displayOrder?: number | null
   programIds: number[]
+}
+
+export interface ReorderPackageDto {
+  id: number
+  displayOrder: number
+  acceptLanguage?: string
 }
 
 export interface UploadedPackageImage {

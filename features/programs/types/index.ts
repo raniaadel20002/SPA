@@ -16,6 +16,7 @@ export type {
   ProgramFAQ,
   ProgramImage,
   ProgramImageActionParams,
+  ReorderProgramDto,
   UpdateProgramDto,
   UpdateProgramFAQDto,
   UploadProgramImagesDto,

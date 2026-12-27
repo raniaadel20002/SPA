@@ -6,10 +6,12 @@ export const dePages: Pick<
   | 'bookingSidebar'
   | 'reviews'
   | 'programsPage'
+  | 'packagesPage'
   | 'programDetails'
   | 'galleryPage'
   | 'blogsPage'
   | 'blogDetails'
+  | 'faqsPage'
   | 'aboutPage'
   | 'contactPage'
   | 'notFound'
@@ -122,6 +124,15 @@ export const dePages: Pick<
       'Zahlung bei Ankunft',
     ],
   },
+  packagesPage: {
+    breadcrumbHome: 'STARTSEITE',
+    breadcrumbPackages: 'PAKETE',
+    headingBefore: 'Spa-Pakete in',
+    headingAccent: 'Hurghada',
+    subtitle:
+      'Massage, Hammam und Körperrituale. Wählen Sie genau das Paket, das zu Ihrem Tag passt.',
+    empty: 'Derzeit sind keine Spa-Pakete verfügbar.',
+  },
   programDetails: {
     notFoundTitle: 'Programm nicht gefunden',
     notFoundDescription: 'Das gewünschte Spa-Programm konnte nicht geladen werden.',
@@ -190,6 +201,23 @@ export const dePages: Pick<
     emptySections: 'Für diesen Artikel wurden noch keine Abschnitte hinzugefügt.',
     emptyFeaturedProgram: 'Derzeit sind keine Programme verfügbar.',
     emptyRelated: 'Noch keine weiteren Artikel verfügbar.',
+  },
+  faqsPage: {
+    breadcrumbHome: 'Startseite',
+    breadcrumbFaqs: 'Häufige Fragen',
+    eyebrow: 'F A Q',
+    headingBefore: 'Häufig gestellte',
+    headingAccent: 'Fragen',
+    subtitle:
+      'Abholung, Bezahlung, Hygiene, Sprachen und alles Wichtige für Ihren Spa-Besuch in Hurghada.',
+    searchPlaceholder: 'Fragen oder Antworten suchen...',
+    searchAria: 'Häufig gestellte Fragen durchsuchen',
+    empty: 'Derzeit sind noch keine häufig gestellten Fragen verfügbar.',
+    noMatches: 'Keine Fragen entsprechen Ihrer Suche.',
+    contactHeading: 'Noch Fragen offen?',
+    contactBody:
+      'Schreiben Sie uns auf WhatsApp oder senden Sie uns eine Nachricht – unser Team hilft Ihnen gerne weiter.',
+    contactCta: 'Kontakt aufnehmen',
   },
   aboutPage: {
     eyebrow: 'UNSERE GESCHICHTE',
@@ -343,6 +371,8 @@ export const dePages: Pick<
       'Bitte fügen Sie zuerst ein Spa-Programm oder Paket hinzu.',
     backToCart: 'Zurück zum Warenkorb',
     validationRequired: 'Bitte füllen Sie alle Pflichtfelder aus.',
+    validationPastDate:
+      'Das Buchungsdatum darf nicht in der Vergangenheit liegen.',
     entityTypePendingNotice:
       'Die Backend-Bestätigung der BookingEntityType-Werte (Programm vs. Paket) steht noch aus, bevor Buchungen gesendet werden können.',
     entityTypePendingError:

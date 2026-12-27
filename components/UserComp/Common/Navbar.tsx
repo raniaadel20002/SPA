@@ -30,6 +30,7 @@ export function Navbar({ local = 'en' }: NavbarProps) {
   const navItems = [
     { label: t.nav.home, segment: '' },
     { label: t.nav.programs, segment: '/programs' },
+    { label: t.nav.packages, segment: '/packages' },
     { label: t.nav.gallery, segment: '/gallery' },
     { label: t.nav.blogs, segment: '/blogs' },
     { label: t.nav.about, segment: '/about' },
@@ -120,13 +121,13 @@ export function Navbar({ local = 'en' }: NavbarProps) {
 
           <nav
             aria-label={t.nav.ariaPrimaryNav}
-            className="hidden items-center gap-6 lg:flex xl:gap-18"
+            className="hidden items-center gap-6 lg:flex xl:gap-9 2xl:gap-12"
           >
             {navItems.map((item) => (
               <Link
                 key={item.segment || 'home'}
                 href={buildHref(item.segment)}
-                className="text-[15px] font-semibold tracking-[0.12em] text-[#1A3419] uppercase transition-colors hover:text-[#267D32]"
+                className="whitespace-nowrap text-[15px] font-semibold tracking-[0.12em] text-[#1A3419] uppercase transition-colors hover:text-[#267D32]"
               >
                 {item.label}
               </Link>

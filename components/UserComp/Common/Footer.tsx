@@ -33,16 +33,17 @@ export function Footer({ local = 'en' }: FooterProps) {
     { label: t.footer.spaLinks.home, segment: '' },
     { label: t.footer.spaLinks.allServices, segment: '/programs' },
     { label: t.footer.spaLinks.photoGallery, segment: '/gallery' },
-    { label: t.footer.spaLinks.blogs, segment: '/blogs' }
+    { label: t.footer.spaLinks.blogs, segment: '/blogs' },
+    { label: t.footer.spaLinks.faqs, segment: '/faqs' },
   ] as const
 
-  const tagline = getVisibleSetting('site_tagline', t.footer.tagline)
-  const location = getVisibleSetting('footer_location', t.footer.location)
   const email = getVisibleSetting('footer_email', 'hello@wellness-hurghada.com')
   const phone = getVisibleSetting('contact_phone', '+20 123 456 7890')
-  const dailyHours = getVisibleSetting('footer_hours', t.footer.dailyHours)
-  const pickupNote = getVisibleSetting('footer_pickup_note', t.footer.pickupIncluded)
-  const copyright = getVisibleSetting('footer_copyright', t.footer.copyright)
+  const tagline = t.footer.tagline
+  const location = t.footer.location
+  const dailyHours = t.footer.dailyHours
+  const pickupNote = t.footer.pickupIncluded
+  const copyright = t.footer.copyright
 
   const socialLinks = [
     {

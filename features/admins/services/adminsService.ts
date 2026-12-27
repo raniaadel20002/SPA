@@ -10,6 +10,9 @@ import type { ApiResponse } from '@/models/common/api'
 const ADMIN_ENDPOINTS = {
   base: '/api/Admins',
   byId: (id: number) => `/api/Admins/${id}`,
+  promoteToSuperAdmin: (id: number) =>
+    `/api/Admins/${id}/promote-to-super-admin`,
+  demoteToAdmin: (id: number) => `/api/Admins/${id}/demote-to-admin`,
 } as const
 
 function ensureSuccess<T>(payload: ApiResponse<T>): ApiResponse<T> {
@@ -62,6 +65,20 @@ export const adminsService = {
   async remove(id: number): Promise<ApiResponse<string>> {
     const { data } = await apiClient.delete<ApiResponse<string>>(
       ADMIN_ENDPOINTS.byId(id)
+    )
+    return ensureSuccess(data)
+  },
+
+  async promoteToSuperAdmin(id: number): Promise<ApiResponse<Admin>> {
+    const { data } = await apiClient.put<ApiResponse<Admin>>(
+      ADMIN_ENDPOINTS.promoteToSuperAdmin(id)
+    )
+    return ensureSuccess(data)
+  },
+
+  async demoteToAdmin(id: number): Promise<ApiResponse<Admin>> {
+    const { data } = await apiClient.put<ApiResponse<Admin>>(
+      ADMIN_ENDPOINTS.demoteToAdmin(id)
     )
     return ensureSuccess(data)
   },

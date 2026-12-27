@@ -4,8 +4,9 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, type FormEvent } from 'react'
-import { FiEye, FiEyeOff, FiLogIn } from 'react-icons/fi'
+import { FiLogIn } from 'react-icons/fi'
 import { toast } from 'sonner'
+import { PasswordInput } from '@/components/adminComp/Common/PasswordInput'
 import {
   useAuthStore,
   useForgotPassword,
@@ -29,7 +30,6 @@ export function AdminLoginForm() {
   const [mode, setMode] = useState<AuthMode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
   const [resetToken, setResetToken] = useState('')
   const [newPassword, setNewPassword] = useState('')
 
@@ -204,25 +204,14 @@ export function AdminLoginForm() {
                 >
                   Password
                 </label>
-                <div className="relative mt-1.5">
-                  <input
-                    id="admin-password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Enter your password"
-                    className="h-11 w-full rounded-lg border border-[#1A3419]/15 bg-white pr-10 pl-3.5 text-sm text-[#1A3419] placeholder:text-[#1A3419]/40 focus:border-[#267D32] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#1A3419]/55 hover:text-[#1A3419]"
-                  >
-                    {showPassword ? <FiEyeOff size={16} /> : <FiEye size={16} />}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="admin-password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Enter your password"
+                  className="h-11 w-full rounded-lg border border-[#1A3419]/15 bg-white pr-10 pl-3.5 text-sm text-[#1A3419] placeholder:text-[#1A3419]/40 focus:border-[#267D32] focus:outline-none"
+                />
               </div>
 
               <div className="flex justify-end">
@@ -320,14 +309,15 @@ export function AdminLoginForm() {
                 >
                   New Password
                 </label>
-                <input
+                <PasswordInput
                   id="reset-new-password"
-                  type="password"
                   required
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   placeholder="Enter new password"
-                  className="mt-1.5 h-11 w-full rounded-lg border border-[#1A3419]/15 bg-white px-3.5 text-sm text-[#1A3419] focus:border-[#267D32] focus:outline-none"
+                  showLabel="Show new password"
+                  hideLabel="Hide new password"
+                  className="h-11 w-full rounded-lg border border-[#1A3419]/15 bg-white pr-10 pl-3.5 text-sm text-[#1A3419] focus:border-[#267D32] focus:outline-none"
                 />
               </div>
 

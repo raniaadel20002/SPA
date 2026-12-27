@@ -6,10 +6,12 @@ export const frPages: Pick<
   | 'bookingSidebar'
   | 'reviews'
   | 'programsPage'
+  | 'packagesPage'
   | 'programDetails'
   | 'galleryPage'
   | 'blogsPage'
   | 'blogDetails'
+  | 'faqsPage'
   | 'aboutPage'
   | 'contactPage'
   | 'notFound'
@@ -121,6 +123,15 @@ export const frPages: Pick<
       "Paiement à l'arrivée",
     ],
   },
+  packagesPage: {
+    breadcrumbHome: 'ACCUEIL',
+    breadcrumbPackages: 'FORFAITS',
+    headingBefore: 'Forfaits Spa à',
+    headingAccent: 'Hurghada',
+    subtitle:
+      'Massages, hammam et rituels du corps. Choisissez la formule adaptée à votre journée.',
+    empty: 'Aucun forfait spa disponible pour le moment.',
+  },
   programDetails: {
     notFoundTitle: 'Programme introuvable',
     notFoundDescription: "Le programme spa demandé n'a pas pu être chargé.",
@@ -189,6 +200,23 @@ export const frPages: Pick<
     emptySections: "Aucune section n'a encore été ajoutée à cet article.",
     emptyFeaturedProgram: 'Aucun programme disponible pour le moment.',
     emptyRelated: "Aucun article associé n'a encore été ajouté.",
+  },
+  faqsPage: {
+    breadcrumbHome: 'Accueil',
+    breadcrumbFaqs: 'FAQs',
+    eyebrow: 'F A Q',
+    headingBefore: 'Questions',
+    headingAccent: 'Fréquentes',
+    subtitle:
+      'Transfert, paiement, hygiène, langues et conseils pratiques pour préparer votre visite au spa à Hurghada.',
+    searchPlaceholder: 'Rechercher une question ou réponse...',
+    searchAria: 'Rechercher dans les questions fréquentes',
+    empty: 'Aucune question fréquente disponible pour le moment.',
+    noMatches: 'Aucune question ne correspond à votre recherche.',
+    contactHeading: 'Une autre question ?',
+    contactBody:
+      'Écrivez-nous sur WhatsApp ou envoyez-nous un message, notre accueil vous répond rapidement.',
+    contactCta: 'Nous contacter',
   },
   aboutPage: {
     eyebrow: 'NOTRE HISTOIRE',
@@ -343,6 +371,8 @@ export const frPages: Pick<
       'Ajoutez un programme ou un forfait à votre panier avant de confirmer.',
     backToCart: 'Retour au panier',
     validationRequired: 'Veuillez remplir tous les champs obligatoires.',
+    validationPastDate:
+      'La date de réservation ne peut pas être dans le passé.',
     entityTypePendingNotice:
       'La confirmation backend de la correspondance BookingEntityType (Programme / Forfait) est requise avant l’envoi de la réservation.',
     entityTypePendingError:

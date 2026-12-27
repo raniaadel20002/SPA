@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { AdminDrawer } from '@/components/adminComp/Common/AdminDrawer'
 import { LocalizedInputs } from '@/components/adminComp/Common/LocalizedInputs'
@@ -11,15 +11,27 @@ import {
 } from '@/features/packages'
 import { usePrograms } from '@/features/programs'
 import type { LocalizedTextFields } from '@/models/common/api'
+import {
+  formatDisplayOrderOrdinal,
+  parseDisplayOrderInput,
+  sortByDisplayOrder,
+} from '@/shared/utils/displayOrder'
 
 interface PackageFormProps {
   open: boolean
   pkg: Package | null
   locale: string
+  nextDisplayOrder?: number
   onClose: () => void
 }
 
-export function PackageForm({ open, pkg, locale, onClose }: PackageFormProps) {
+export function PackageForm({
+  open,
+  pkg,
+  locale,
+  nextDisplayOrder = 1,
+  onClose,
+}: PackageFormProps) {
   const isEdit = Boolean(pkg)
   const { data: programsData } = usePrograms({
     PageNumber: 1,
@@ -27,7 +39,10 @@ export function PackageForm({ open, pkg, locale, onClose }: PackageFormProps) {
     includeInactive: false,
     acceptLanguage: locale,
   })
-  const programs = programsData?.data ?? []
+  const programs = useMemo(
+    () => sortByDisplayOrder(programsData?.data ?? []),
+    [programsData?.data]
+  )
 
   const [name, setName] = useState<LocalizedTextFields>({
     en: pkg?.name ?? '',
@@ -37,6 +52,9 @@ export function PackageForm({ open, pkg, locale, onClose }: PackageFormProps) {
   })
   const [priceAfterDiscount, setPriceAfterDiscount] = useState(
     String(pkg?.priceAfterDiscount ?? 0)
+  )
+  const [displayOrder, setDisplayOrder] = useState(
+    String(pkg?.displayOrder ?? nextDisplayOrder)
   )
   const [selectedProgramIds, setSelectedProgramIds] = useState<number[]>(
     pkg?.programs?.map((p) => p.id) ?? []
@@ -55,10 +73,19 @@ export function PackageForm({ open, pkg, locale, onClose }: PackageFormProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
+    const parsedOrder = parseDisplayOrderInput(displayOrder)
+    if (parsedOrder === null) {
+      toast.error('Display order must be a whole number (0 or higher).', {
+        position: 'top-center',
+      })
+      return
+    }
+
     const payload = {
       name,
       description,
       priceAfterDiscount: Number(priceAfterDiscount) || 0,
+      displayOrder: parsedOrder,
       programIds: selectedProgramIds,
     }
 
@@ -98,20 +125,41 @@ export function PackageForm({ open, pkg, locale, onClose }: PackageFormProps) {
           multiline
         />
 
-        <div>
-          <label className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">
-            Discounted Price *
-          </label>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            required
-            value={priceAfterDiscount}
-            onChange={(e) => setPriceAfterDiscount(e.target.value)}
-            className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
-          />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">
+              Discounted Price *
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              value={priceAfterDiscount}
+              onChange={(e) => setPriceAfterDiscount(e.target.value)}
+              className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">
+              Display Order * (
+              {formatDisplayOrderOrdinal(parseDisplayOrderInput(displayOrder))})
+            </label>
+            <input
+              type="number"
+              min={0}
+              step={1}
+              required
+              value={displayOrder}
+              onChange={(e) => setDisplayOrder(e.target.value)}
+              className="mt-1.5 h-10 w-full rounded-xl border border-[#1A3419]/15 bg-white px-3.5 text-sm focus:border-[#267D32] focus:outline-none"
+            />
+          </div>
         </div>
+        <p className="text-xs text-[#1A3419]/65">
+          Lower numbers appear first on the website (1 = 1st, 2 = 2nd, 3 = 3rd).
+        </p>
 
         <div>
           <span className="block text-[11px] font-semibold tracking-[0.14em] text-[#1A3419]/75 uppercase">

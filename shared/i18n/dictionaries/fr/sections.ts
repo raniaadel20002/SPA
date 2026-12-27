@@ -56,6 +56,9 @@ export const frSections: Pick<
     defaultDescription:
       'Vivez une alliance parfaite entre détente et régénération au Lotus Spa Hurghada.',
     exploreButton: 'Découvrir nos programmes',
+    previousSlide: 'Image précédente',
+    nextSlide: 'Image suivante',
+    slidePrefix: 'Diapositive',
     highlights: [
       { lineOne: 'Expérience Spa', lineTwo: 'Premium' },
       { lineOne: 'Produits Naturels', lineTwo: '& Bio' },
@@ -69,6 +72,7 @@ export const frSections: Pick<
       'Offrez-vous un après-midi complet — associez un hammam, un massage et un soin beauté tout en économisant.',
     empty: 'Aucun forfait spa disponible pour le moment.',
     bookNow: 'Réserver',
+    moreLabel: 'de plus',
   },
   programsSection: {
     eyebrow: 'FAVORIS DES CLIENTS',

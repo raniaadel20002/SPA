@@ -18,4 +18,20 @@ export {
   useFinishBooking,
 } from './hooks/useBookingMutations'
 export { bookingsService } from './services/bookingsService'
+export {
+  getTodayBookingDate,
+  isPastBookingDate,
+  useTodayBookingDate,
+} from './utils/bookingDate'
+export {
+  BOOKING_FLOW_NOTE,
+  canConfirmBooking,
+  canFinishBooking,
+  getBookingStatusInfo,
+  getConfirmDisabledReason,
+  getFinishDisabledReason,
+  normalizeBookingStatus,
+  type BookingStatusInfo,
+  type CanonicalBookingStatus,
+} from './utils/bookingStatus'
 export type * from './types'

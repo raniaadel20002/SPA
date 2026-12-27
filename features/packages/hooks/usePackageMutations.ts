@@ -16,6 +16,7 @@ import type {
   DeletePackageImageDto,
   Package,
   PackageFAQ,
+  ReorderPackageDto,
   SetPrimaryPackageImageDto,
   UpdatePackageDto,
   UpdatePackageFAQDto,
@@ -61,6 +62,15 @@ export function useUpdatePackage(
   >
 ) {
   return usePackageMutation(packagesService.update, options)
+}
+
+export function useReorderPackage(
+  options?: Omit<
+    UseMutationOptions<ApiResponse<Package>, Error, ReorderPackageDto>,
+    'mutationFn'
+  >
+) {
+  return usePackageMutation(packagesService.reorder, options)
 }
 
 export function useDeactivatePackage(
