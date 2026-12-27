@@ -110,29 +110,6 @@ export function AdminSidebar({ open, onClose }: AdminSidebarProps) {
               )
             })}
           </ul>
-
-          <p className="mt-6 px-3 text-[10px] font-semibold tracking-[0.2em] text-white/45 uppercase">
-            Pending Backend API
-          </p>
-          <ul className="mt-2 space-y-1">
-            {PENDING_NAV_ITEMS.map((item) => {
-              const Icon = item.icon
-              return (
-                <li
-                  key={item.label}
-                  className="flex items-center justify-between rounded-xl px-3.5 py-2 text-[13px] text-white/45"
-                >
-                  <span className="flex items-center gap-3">
-                    <Icon size={16} aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </span>
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-semibold uppercase">
-                    Pending
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
         </nav>
 
         <div className="border-t border-white/10 p-4">
