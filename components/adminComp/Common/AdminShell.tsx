@@ -48,10 +48,19 @@ export function AdminShell({
       return
     }
     if (isRoleBlocked) {
-      toast.error('Access denied. Only SuperAdmins can access Admin Management.', {
-        id: 'superadmin-required',
-        position: 'top-center',
-      })
+      const { roleDemotedRedirect, markRoleDemotedRedirect } =
+        useAuthStore.getState()
+      if (roleDemotedRedirect) {
+        markRoleDemotedRedirect(false)
+      } else {
+        toast.error(
+          'Access denied. Only SuperAdmins can access Admin Management.',
+          {
+            id: 'superadmin-required',
+            position: 'top-center',
+          }
+        )
+      }
       router.replace('/admin/dashboard')
     }
   }, [hydrated, accessToken, isRoleBlocked, router])

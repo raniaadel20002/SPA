@@ -126,15 +126,6 @@ export function GalleryForm({ open, onClose }: GalleryFormProps) {
             Featured on Home: {featuredCount} / {MAX_FEATURED_GALLERY_IMAGES}
             {isAtFeaturedLimit ? ' (maximum reached)' : ''}
           </p>
-
-          {exceedsFeaturedLimit && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
-            >
-              {FEATURED_GALLERY_LIMIT_MESSAGE}
-            </p>
-          )}
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-[#1A3419]/10 pt-5">

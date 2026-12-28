@@ -12,18 +12,19 @@ import {
 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
+import { ConfirmActionButtons } from '@/components/adminComp/Common/ConfirmActionButtons'
 import {
   useDeleteHeroImage,
   useHeroImages,
   useReorderHeroImages,
   type HeroImage,
 } from '@/features/hero-images'
-import { SUPPORTED_LOCALES, type LocaleCode } from '@/shared/i18n'
+import type { LocaleCode } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 import { HeroImageForm } from '../HeroImageForm/HeroImageForm'
 
 export function HeroImagesList() {
-  const [locale, setLocale] = useState<LocaleCode>('en')
+  const [locale] = useState<LocaleCode>('en')
   const { data, isLoading } = useHeroImages({
     PageNumber: 1,
     PageSize: 50,
@@ -34,6 +35,7 @@ export function HeroImagesList() {
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<HeroImage | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
   const items = [...(data?.data ?? [])].sort(
     (a, b) =>
@@ -65,7 +67,7 @@ export function HeroImagesList() {
   }
 
   const handleDelete = (item: HeroImage) => {
-    if (!window.confirm(`Delete hero image "${item.title || item.id}"?`)) return
+    setConfirmDeleteId(null)
     deleteMutation.mutate(item.id, {
       onSuccess: () => {
         toast.success('Hero image deleted', { position: 'top-center' })
@@ -79,29 +81,6 @@ export function HeroImagesList() {
       subtitle="Manage homepage hero banners and display order"
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="group"
-          aria-label="Preview language"
-          className="inline-flex items-center gap-1 rounded-full border border-[#1A3419]/15 bg-white p-1"
-        >
-          {SUPPORTED_LOCALES.map((item) => {
-            const isActive = item.code === locale
-            return (
-              <button
-                key={item.code}
-                type="button"
-                onClick={() => setLocale(item.code)}
-                className={`h-8 rounded-full px-3.5 text-xs font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-[#1A3419] text-white'
-                    : 'text-[#1A3419]/75 hover:text-[#267D32]'
-                }`}
-              >
-                {item.shortLabel}
-              </button>
-            )
-          })}
-        </div>
 
         <button
           type="button"
@@ -193,26 +172,36 @@ export function HeroImagesList() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingItem(item)
-                          setDrawerOpen(true)
-                        }}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1A3419]/15 px-3 text-xs font-medium text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
-                      >
-                        <FiEdit2 size={13} />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(item)}
-                        disabled={deleteMutation.isPending}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
-                      >
-                        <FiTrash2 size={13} />
-                        <span>Delete</span>
-                      </button>
+                      {confirmDeleteId === item.id ? (
+                        <ConfirmActionButtons
+                          disabled={deleteMutation.isPending}
+                          onConfirm={() => handleDelete(item)}
+                          onCancel={() => setConfirmDeleteId(null)}
+                        />
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingItem(item)
+                              setDrawerOpen(true)
+                            }}
+                            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#1A3419]/15 px-3 text-xs font-medium text-[#1A3419] hover:border-[#267D32] hover:text-[#267D32]"
+                          >
+                            <FiEdit2 size={13} />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(item.id)}
+                            disabled={deleteMutation.isPending}
+                            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <FiTrash2 size={13} />
+                            <span>Delete</span>
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

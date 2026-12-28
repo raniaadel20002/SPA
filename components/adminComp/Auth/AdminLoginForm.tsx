@@ -40,8 +40,19 @@ export function AdminLoginForm() {
   useEffect(() => {
     if (accessToken) {
       router.replace('/admin/dashboard')
+      return
     }
-  }, [accessToken, router])
+    if (sessionExpired && mode === 'login') {
+      toast.error(
+        sessionExpiredMessage ??
+          'Your session has expired. Please sign in again.',
+        {
+          id: 'session-expired',
+          position: 'top-center',
+        }
+      )
+    }
+  }, [accessToken, mode, router, sessionExpired, sessionExpiredMessage])
 
   const handleLogin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -166,16 +177,6 @@ export function AdminLoginForm() {
                 ? 'Enter your admin email to request a reset token.'
                 : 'Enter the reset token and your new password.'}
           </p>
-
-          {sessionExpired && mode === 'login' && (
-            <div
-              role="alert"
-              className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
-            >
-              {sessionExpiredMessage ??
-                'Your session has expired. Please sign in again.'}
-            </div>
-          )}
 
           {mode === 'login' && (
             <form onSubmit={handleLogin} className="mt-6 space-y-4">

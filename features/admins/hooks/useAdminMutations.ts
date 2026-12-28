@@ -15,6 +15,7 @@ import type {
   UpdateAdminDto,
 } from '@/features/admins/types'
 import {
+  ADMIN_ROLES,
   authService,
   extractTokenIdentity,
   isSuperAdminRole,
@@ -23,9 +24,14 @@ import {
 import { extractApiErrorMessage } from '@/shared/utils/apiError'
 import { adminKeys } from './adminKeys'
 
-function assertSuperAdminAccess(): void {
+function getEffectiveSessionRole(): string | null {
   const { accessToken, role } = useAuthStore.getState()
-  const effectiveRole = role?.trim() || extractTokenIdentity(accessToken).role
+  return role?.trim() || extractTokenIdentity(accessToken).role
+}
+
+function assertSuperAdminAccess(): void {
+  const { accessToken } = useAuthStore.getState()
+  const effectiveRole = getEffectiveSessionRole()
   if (!accessToken || !isSuperAdminRole(effectiveRole)) {
     throw new Error(
       'Access denied. SuperAdmin permission is required for Admin management.'
@@ -33,7 +39,11 @@ function assertSuperAdminAccess(): void {
   }
 }
 
-function updateCachedAdmin(queryClient: QueryClient, updated: Admin): void {
+function updateCachedAdmin(
+  queryClient: QueryClient,
+  adminId: number,
+  updated: Partial<Admin>
+): void {
   queryClient.setQueriesData<ApiResponse<Admin[]> | ApiResponse<Admin>>(
     { queryKey: adminKeys.all },
     (current) => {
@@ -42,14 +52,14 @@ function updateCachedAdmin(queryClient: QueryClient, updated: Admin): void {
         return {
           ...current,
           data: current.data.map((item) =>
-            item.id === updated.id ? { ...item, ...updated } : item
+            item.id === adminId ? { ...item, ...updated } : item
           ),
         }
       }
       if (
         typeof current.data === 'object' &&
         'id' in current.data &&
-        current.data.id === updated.id
+        current.data.id === adminId
       ) {
         return {
           ...current,
@@ -61,14 +71,17 @@ function updateCachedAdmin(queryClient: QueryClient, updated: Admin): void {
   )
 }
 
-function isCurrentSignedInAdmin(updated: Admin): boolean {
+function isCurrentSignedInAdmin(
+  adminId: number,
+  updatedEmail?: string | null
+): boolean {
   const { accessToken } = useAuthStore.getState()
   const identity = extractTokenIdentity(accessToken)
   const matchesById =
-    identity.adminId !== null && identity.adminId === updated.id
+    identity.adminId !== null && identity.adminId === adminId
   const matchesByEmail =
-    Boolean(identity.email && updated.email) &&
-    identity.email!.toLowerCase() === updated.email.trim().toLowerCase()
+    Boolean(identity.email && updatedEmail) &&
+    identity.email!.toLowerCase() === updatedEmail!.trim().toLowerCase()
   return matchesById || matchesByEmail
 }
 
@@ -82,14 +95,17 @@ async function refreshSessionTokenAfterRoleChange(): Promise<void> {
       setAccessToken(refreshed.data.accesstoken)
     }
   } catch {
-    // Store role is already updated; token refresh can complete on next cycle.
+    // Role state is synced explicitly after refresh attempt.
   }
 }
 
 function useAdminMutation<TData, TVariables>(
   mutationFn: (variables: TVariables) => Promise<TData>,
   options?: Omit<UseMutationOptions<TData, Error, TVariables>, 'mutationFn'>,
-  onBeforeInvalidate?: (data: TData) => void | Promise<void>
+  onBeforeInvalidate?: (
+    data: TData,
+    variables: TVariables
+  ) => void | Promise<void>
 ) {
   const queryClient = useQueryClient()
 
@@ -101,9 +117,11 @@ function useAdminMutation<TData, TVariables>(
     },
     onSuccess: async (data, variables, onMutateResult, context) => {
       if (onBeforeInvalidate) {
-        await onBeforeInvalidate(data)
+        await onBeforeInvalidate(data, variables)
       }
-      void queryClient.invalidateQueries({ queryKey: adminKeys.all })
+      if (isSuperAdminRole(getEffectiveSessionRole())) {
+        void queryClient.invalidateQueries({ queryKey: adminKeys.all })
+      }
       options?.onSuccess?.(data, variables, onMutateResult, context)
     },
     onError: (error, variables, onMutateResult, context) => {
@@ -130,9 +148,9 @@ export function useUpdateAdmin(
 ) {
   const queryClient = useQueryClient()
 
-  return useAdminMutation(adminsService.update, options, (res) => {
-    if (res.data) {
-      updateCachedAdmin(queryClient, res.data)
+  return useAdminMutation(adminsService.update, options, (res, variables) => {
+    if (res.data && typeof res.data === 'object') {
+      updateCachedAdmin(queryClient, res.data.id ?? variables.id, res.data)
     }
   })
 }
@@ -148,6 +166,7 @@ export function useDeleteAdmin(
 
 function useAdminRoleTransitionMutation(
   mutationFn: (id: number) => Promise<ApiResponse<Admin>>,
+  targetRole: string,
   options?: Omit<
     UseMutationOptions<ApiResponse<Admin>, Error, number>,
     'mutationFn'
@@ -155,15 +174,28 @@ function useAdminRoleTransitionMutation(
 ) {
   const queryClient = useQueryClient()
 
-  return useAdminMutation(mutationFn, options, async (res) => {
-    const updated = res.data
-    if (!updated) return
+  return useAdminMutation(mutationFn, options, async (res, adminId) => {
+    const updated =
+      res.data && typeof res.data === 'object' ? res.data : undefined
+    const resolvedRole = updated?.role?.trim() || targetRole
+    const targetId = updated?.id ?? adminId
 
-    updateCachedAdmin(queryClient, updated)
+    updateCachedAdmin(queryClient, targetId, {
+      ...(updated ?? {}),
+      id: targetId,
+      role: resolvedRole,
+    })
 
-    if (isCurrentSignedInAdmin(updated)) {
-      useAuthStore.getState().setRole(updated.role)
+    if (isCurrentSignedInAdmin(targetId, updated?.email)) {
+      const store = useAuthStore.getState()
+      const demotedSelf = !isSuperAdminRole(resolvedRole)
+      if (demotedSelf) {
+        store.markRoleDemotedRedirect(true)
+        queryClient.removeQueries({ queryKey: adminKeys.all })
+      }
+      store.setRole(resolvedRole)
       await refreshSessionTokenAfterRoleChange()
+      useAuthStore.getState().setRole(resolvedRole)
     }
   })
 }
@@ -176,6 +208,7 @@ export function usePromoteAdmin(
 ) {
   return useAdminRoleTransitionMutation(
     adminsService.promoteToSuperAdmin,
+    ADMIN_ROLES.SUPER_ADMIN,
     options
   )
 }
@@ -186,5 +219,9 @@ export function useDemoteAdmin(
     'mutationFn'
   >
 ) {
-  return useAdminRoleTransitionMutation(adminsService.demoteToAdmin, options)
+  return useAdminRoleTransitionMutation(
+    adminsService.demoteToAdmin,
+    ADMIN_ROLES.ADMIN,
+    options
+  )
 }

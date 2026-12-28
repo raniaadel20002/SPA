@@ -9,6 +9,7 @@ import {
   getBookingStatusInfo,
   getConfirmDisabledReason,
   getFinishDisabledReason,
+  useBooking,
   useConfirmBooking,
   useFinishBooking,
   type Booking,
@@ -20,29 +21,39 @@ interface BookingDetailsProps {
   onClose: () => void
 }
 
+function formatCreatedAt(value?: string): string {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleString()
+}
+
 export function BookingDetails({
   open,
   booking,
   onClose,
 }: BookingDetailsProps) {
+  const { data } = useBooking(booking.id, { enabled: open })
+  const activeBooking = data?.data ?? booking
+
   const confirmMutation = useConfirmBooking()
   const finishMutation = useFinishBooking()
 
-  const statusInfo = getBookingStatusInfo(booking.status)
-  const allowConfirm = canConfirmBooking(booking.status)
-  const allowFinish = canFinishBooking(booking.status)
+  const statusInfo = getBookingStatusInfo(activeBooking.status)
+  const allowConfirm = canConfirmBooking(activeBooking.status)
+  const allowFinish = canFinishBooking(activeBooking.status)
   const isMutating = confirmMutation.isPending || finishMutation.isPending
 
   const handleConfirm = () => {
     if (!allowConfirm) {
       toast.error(
-        getConfirmDisabledReason(booking.status) ??
+        getConfirmDisabledReason(activeBooking.status) ??
           'Only Pending bookings can be Confirmed.',
         { position: 'top-center' }
       )
       return
     }
-    confirmMutation.mutate(booking.id, {
+    confirmMutation.mutate(activeBooking.id, {
       onSuccess: () => {
         toast.success('Booking confirmed (awaiting arrival, no payment)', {
           position: 'top-center',
@@ -55,13 +66,13 @@ export function BookingDetails({
   const handleFinish = () => {
     if (!allowFinish) {
       toast.error(
-        getFinishDisabledReason(booking.status) ??
+        getFinishDisabledReason(activeBooking.status) ??
           'Only Pending or Confirmed bookings can be Finished.',
         { position: 'top-center' }
       )
       return
     }
-    finishMutation.mutate(booking.id, {
+    finishMutation.mutate(activeBooking.id, {
       onSuccess: () => {
         toast.success('Booking finished (service delivered and paid)', {
           position: 'top-center',
@@ -74,8 +85,8 @@ export function BookingDetails({
   return (
     <AdminDrawer
       open={open}
-      title={`Booking #${booking.id}`}
-      subtitle={`${booking.firstName} ${booking.lastName} · ${statusInfo.label}`}
+      title={`Booking #${activeBooking.id}`}
+      subtitle={`${activeBooking.firstName} ${activeBooking.lastName} · ${statusInfo.label}`}
       onClose={onClose}
     >
       <div className="space-y-5 text-sm text-[#1A3419]">
@@ -104,50 +115,62 @@ export function BookingDetails({
               Guest
             </p>
             <p className="mt-0.5 font-medium">
-              {booking.firstName} {booking.lastName}
+              {activeBooking.firstName} {activeBooking.lastName}
             </p>
           </div>
           <div>
             <p className="text-[10.5px] font-semibold tracking-wider text-[#1A3419]/55 uppercase">
               Nationality
             </p>
-            <p className="mt-0.5 font-medium">{booking.nationality || '—'}</p>
+            <p className="mt-0.5 font-medium">
+              {activeBooking.nationality || '—'}
+            </p>
           </div>
           <div>
             <p className="text-[10.5px] font-semibold tracking-wider text-[#1A3419]/55 uppercase">
               Phone
             </p>
-            <p className="mt-0.5 font-medium">{booking.phone}</p>
+            <p className="mt-0.5 font-medium">{activeBooking.phone}</p>
           </div>
           <div>
             <p className="text-[10.5px] font-semibold tracking-wider text-[#1A3419]/55 uppercase">
               Email
             </p>
-            <p className="mt-0.5 font-medium break-all">{booking.email}</p>
+            <p className="mt-0.5 font-medium break-all">
+              {activeBooking.email}
+            </p>
           </div>
           <div>
             <p className="text-[10.5px] font-semibold tracking-wider text-[#1A3419]/55 uppercase">
               Hotel &amp; Room
             </p>
             <p className="mt-0.5 font-medium">
-              {booking.hotelName}
-              {booking.roomNo ? ` · Room ${booking.roomNo}` : ''}
+              {activeBooking.hotelName}
+              {activeBooking.roomNo ? ` · Room ${activeBooking.roomNo}` : ''}
             </p>
           </div>
           <div>
             <p className="text-[10.5px] font-semibold tracking-wider text-[#1A3419]/55 uppercase">
               Booking Date
             </p>
-            <p className="mt-0.5 font-medium">{booking.bookingDate}</p>
+            <p className="mt-0.5 font-medium">{activeBooking.bookingDate}</p>
+          </div>
+          <div>
+            <p className="text-[10.5px] font-semibold tracking-wider text-[#1A3419]/55 uppercase">
+              Created At
+            </p>
+            <p className="mt-0.5 font-medium">
+              {formatCreatedAt(activeBooking.createdAt)}
+            </p>
           </div>
         </div>
 
         <div className="rounded-2xl border border-[#1A3419]/10 bg-white p-4">
           <p className="text-[11px] font-semibold tracking-wider text-[#1A3419]/65 uppercase">
-            Items ({booking.bookingItems?.length ?? 0})
+            Items ({activeBooking.bookingItems?.length ?? 0})
           </p>
           <ul className="mt-3 divide-y divide-[#1A3419]/8">
-            {booking.bookingItems?.map((item) => (
+            {activeBooking.bookingItems?.map((item) => (
               <li
                 key={item.id}
                 className="flex items-center justify-between py-2.5"
@@ -165,7 +188,9 @@ export function BookingDetails({
           </ul>
           <div className="mt-3 flex items-center justify-between border-t border-[#1A3419]/10 pt-3">
             <span className="font-semibold">Total</span>
-            <span className="text-lg font-bold">€ {booking.totalPrice}</span>
+            <span className="text-lg font-bold">
+              € {activeBooking.totalPrice}
+            </span>
           </div>
         </div>
 

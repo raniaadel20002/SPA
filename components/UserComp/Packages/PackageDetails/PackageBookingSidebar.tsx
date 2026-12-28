@@ -53,7 +53,6 @@ export function PackageBookingSidebar({
 
   const [dateTimeOpen, setDateTimeOpen] = useState(false)
   const [selectedDate, setSelectedDate] = useState('')
-  const [selectedTime, setSelectedTime] = useState<string>('18:00')
   const [guests, setGuests] = useState(1)
   const [bookingModalOpen, setBookingModalOpen] = useState(false)
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null)
@@ -98,7 +97,6 @@ export function PackageBookingSidebar({
       currency,
       totalPersons: guests,
       selectedDate: selectedDate || undefined,
-      selectedTime,
     })
     toast.success(`${packageName} ${t.bookingSidebar.addedToCartSuffix}`, {
       position: 'top-center',
@@ -135,13 +133,10 @@ export function PackageBookingSidebar({
             minBookingDate={minBookingDate}
             hasPastDate={hasPastDate}
             pastDateErrorText={t.bookingCheckout.validationPastDate}
-            selectedTime={selectedTime}
             onDateChange={setSelectedDate}
-            onTimeChange={setSelectedTime}
             selectDateLabel={t.bookingSidebar.selectDate}
             pickADateLabel={t.bookingSidebar.pickADate}
             selectBookingDateLabel={t.bookingSidebar.selectBookingDate}
-            selectTimeLabel={t.bookingSidebar.selectTime}
           />
 
           <div className="mt-5 flex items-center justify-between border-b border-[#1A3419]/10 py-3.5">
@@ -202,15 +197,6 @@ export function PackageBookingSidebar({
               <FiShoppingCart size={14} />
               <span>{t.bookingSidebar.addToCart}</span>
             </motion.button>
-          </div>
-
-          <div className="mt-4 space-y-2 rounded-2xl bg-[#E5F2C5]/75 p-3.5 text-xs text-[#1A3419]">
-            {t.bookingSidebar.benefits.map((item) => (
-              <div key={item} className="flex items-center gap-2">
-                <FiCheck size={13} className="shrink-0 text-[#267D32]" />
-                <span>{item}</span>
-              </div>
-            ))}
           </div>
         </div>
 

@@ -7,17 +7,64 @@ import {
 } from '@/features/blogs'
 import { resolveSavedSectionId, type SectionDraft } from './BlogSectionItem'
 
-export function buildInitialBlogSections(blog: Blog | null): SectionDraft[] {
+function findMatchingSection(
+  sections: ReadonlyArray<{
+    id: number
+    sectionNumber: number
+    title: string
+    content: string
+  }> | undefined,
+  id: number,
+  sectionNumber: number,
+  index: number
+) {
+  if (!sections || sections.length === 0) return undefined
   return (
-    blog?.blogSections?.map((s) => ({
-      id: s.id,
-      sectionNumber: s.sectionNumber,
-      title: { en: s.title },
-      content: { en: s.content },
-      imageUrl: s.imageUrl,
-      imageFile: null,
-      previewUrl: null,
-    })) ?? []
+    sections.find((item) => item.id === id) ??
+    sections.find((item) => item.sectionNumber === sectionNumber) ??
+    sections[index]
+  )
+}
+
+export function buildInitialBlogSections(
+  blog: Blog | null,
+  deBlog?: Blog,
+  frBlog?: Blog
+): SectionDraft[] {
+  return (
+    blog?.blogSections?.map((s, index) => {
+      const deSection = findMatchingSection(
+        deBlog?.blogSections,
+        s.id,
+        s.sectionNumber,
+        index
+      )
+      const frSection = findMatchingSection(
+        frBlog?.blogSections,
+        s.id,
+        s.sectionNumber,
+        index
+      )
+
+      return {
+        clientKey: `saved-${s.id}-${s.sectionNumber}-${index}`,
+        id: s.id,
+        sectionNumber: s.sectionNumber,
+        title: {
+          en: s.title ?? '',
+          de: deSection?.title,
+          fr: frSection?.title,
+        },
+        content: {
+          en: s.content ?? '',
+          de: deSection?.content,
+          fr: frSection?.content,
+        },
+        imageUrl: s.imageUrl,
+        imageFile: null,
+        previewUrl: null,
+      }
+    }) ?? []
   )
 }
 

@@ -5,7 +5,9 @@ import { FiEdit2, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminDrawer } from '@/components/adminComp/Common/AdminDrawer'
 import { LocalizedInputs } from '@/components/adminComp/Common/LocalizedInputs'
+import { useMultiLocaleEntity } from '@/features/common/hooks/useMultiLocaleEntity'
 import {
+  packageFAQsService,
   useCreatePackageFAQ,
   useDeletePackageFAQ,
   usePackageFAQs,
@@ -22,33 +24,29 @@ interface PackageFAQsProps {
   onClose: () => void
 }
 
-export function PackageFAQs({ open, pkg, locale, onClose }: PackageFAQsProps) {
-  const { data, isLoading } = usePackageFAQs(
-    { PackageId: pkg.id, PageNumber: 1, PageSize: 50, acceptLanguage: locale },
-    { enabled: open }
-  )
+interface PackageFAQEditorProps {
+  packageId: number
+  editing: PackageFAQ | null
+  initialText: LocalizedTextFields
+  initialAnswer: LocalizedTextFields
+  onCancelEdit: () => void
+  onSaved: () => void
+}
+
+function PackageFAQEditor({
+  packageId,
+  editing,
+  initialText,
+  initialAnswer,
+  onCancelEdit,
+  onSaved,
+}: PackageFAQEditorProps) {
   const createMutation = useCreatePackageFAQ()
   const updateMutation = useUpdatePackageFAQ()
-  const deleteMutation = useDeletePackageFAQ()
 
-  const [editing, setEditing] = useState<PackageFAQ | null>(null)
-  const [text, setText] = useState<LocalizedTextFields>({})
-  const [answer, setAnswer] = useState<LocalizedTextFields>({})
-
-  const faqs = data?.data ?? []
+  const [text, setText] = useState<LocalizedTextFields>(initialText)
+  const [answer, setAnswer] = useState<LocalizedTextFields>(initialAnswer)
   const isPending = createMutation.isPending || updateMutation.isPending
-
-  const resetForm = () => {
-    setEditing(null)
-    setText({})
-    setAnswer({})
-  }
-
-  const startEdit = (faq: PackageFAQ) => {
-    setEditing(faq)
-    setText({ en: faq.text })
-    setAnswer({ en: faq.answer })
-  }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -66,7 +64,7 @@ export function PackageFAQs({ open, pkg, locale, onClose }: PackageFAQsProps) {
         {
           onSuccess: () => {
             toast.success('Package FAQ updated', { position: 'top-center' })
-            resetForm()
+            onSaved()
           },
         }
       )
@@ -74,15 +72,93 @@ export function PackageFAQs({ open, pkg, locale, onClose }: PackageFAQsProps) {
     }
 
     createMutation.mutate(
-      { packageId: pkg.id, text, answer },
+      { packageId, text, answer },
       {
         onSuccess: () => {
           toast.success('Package FAQ added', { position: 'top-center' })
-          resetForm()
+          setText({})
+          setAnswer({})
+          onSaved()
         },
       }
     )
   }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-2xl border border-[#1A3419]/10 bg-white p-4"
+    >
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-semibold tracking-wider text-[#1A3419]/75 uppercase">
+          {editing ? 'Edit FAQ' : 'Add FAQ'}
+        </h3>
+        {editing && (
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            className="text-xs font-medium text-[#267D32] hover:underline"
+          >
+            Cancel Edit
+          </button>
+        )}
+      </div>
+
+      <LocalizedInputs
+        label="Question"
+        value={text}
+        onChange={setText}
+        requiredEn
+      />
+      <LocalizedInputs
+        label="Answer"
+        value={answer}
+        onChange={setAnswer}
+        multiline
+        requiredEn
+      />
+
+      <button
+        type="submit"
+        disabled={isPending}
+        className="h-9 rounded-full bg-[#267D32] px-5 text-xs font-semibold text-white hover:bg-[#1A3419] disabled:opacity-50"
+      >
+        {isPending ? 'Saving...' : editing ? 'Update FAQ' : 'Add FAQ'}
+      </button>
+    </form>
+  )
+}
+
+export function PackageFAQs({ open, pkg, locale, onClose }: PackageFAQsProps) {
+  const { data, isLoading } = usePackageFAQs(
+    { PackageId: pkg.id, PageNumber: 1, PageSize: 50, acceptLanguage: locale },
+    { enabled: open }
+  )
+  const deleteMutation = useDeletePackageFAQ()
+  const [editing, setEditing] = useState<PackageFAQ | null>(null)
+  const editingId = editing?.id ?? 0
+
+  const { en, de, fr, isLoading: isLoadingEdit } = useMultiLocaleEntity({
+    enabled: open && editingId > 0,
+    getQueryKey: (loc) => ['package-faqs', 'detail', editingId, loc],
+    fetchByLocale: (loc) => packageFAQsService.getById(editingId, loc),
+  })
+
+  const faqs = data?.data ?? []
+  const initialText: LocalizedTextFields = editing
+    ? {
+        en: en?.text ?? (locale === 'en' ? editing.text : '') ?? '',
+        de: de?.text ?? (locale === 'de' ? editing.text : undefined),
+        fr: fr?.text ?? (locale === 'fr' ? editing.text : undefined),
+      }
+    : {}
+  const initialAnswer: LocalizedTextFields = editing
+    ? {
+        en: en?.answer ?? (locale === 'en' ? editing.answer : '') ?? '',
+        de: de?.answer ?? (locale === 'de' ? editing.answer : undefined),
+        fr: fr?.answer ?? (locale === 'fr' ? editing.answer : undefined),
+      }
+    : {}
 
   return (
     <AdminDrawer
@@ -92,47 +168,22 @@ export function PackageFAQs({ open, pkg, locale, onClose }: PackageFAQsProps) {
       onClose={onClose}
     >
       <div className="space-y-6">
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-4 rounded-2xl border border-[#1A3419]/10 bg-white p-4"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold tracking-wider text-[#1A3419]/75 uppercase">
-              {editing ? 'Edit FAQ' : 'Add FAQ'}
-            </h3>
-            {editing && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="text-xs font-medium text-[#267D32] hover:underline"
-              >
-                Cancel Edit
-              </button>
-            )}
+        {editing && isLoadingEdit ? (
+          <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#1A3419]/10 bg-white p-6 text-xs text-[#1A3419]/70">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#267D32] border-t-transparent" />
+            <span>Loading FAQ translations...</span>
           </div>
-
-          <LocalizedInputs
-            label="Question"
-            value={text}
-            onChange={setText}
-            requiredEn
+        ) : (
+          <PackageFAQEditor
+            key={editing?.id ?? 'new'}
+            packageId={pkg.id}
+            editing={editing}
+            initialText={initialText}
+            initialAnswer={initialAnswer}
+            onCancelEdit={() => setEditing(null)}
+            onSaved={() => setEditing(null)}
           />
-          <LocalizedInputs
-            label="Answer"
-            value={answer}
-            onChange={setAnswer}
-            multiline
-            requiredEn
-          />
-
-          <button
-            type="submit"
-            disabled={isPending}
-            className="h-9 rounded-full bg-[#267D32] px-5 text-xs font-semibold text-white hover:bg-[#1A3419] disabled:opacity-50"
-          >
-            {isPending ? 'Saving...' : editing ? 'Update FAQ' : 'Add FAQ'}
-          </button>
-        </form>
+        )}
 
         <div className="space-y-3">
           {isLoading ? (
@@ -161,7 +212,7 @@ export function PackageFAQs({ open, pkg, locale, onClose }: PackageFAQsProps) {
                   <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => startEdit(faq)}
+                      onClick={() => setEditing(faq)}
                       aria-label="Edit FAQ"
                       className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#1A3419]/15 hover:border-[#267D32] hover:text-[#267D32]"
                     >

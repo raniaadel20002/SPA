@@ -11,9 +11,11 @@ interface AuthState {
   role: string | null
   sessionExpired: boolean
   sessionExpiredMessage: string | null
+  roleDemotedRedirect: boolean
   setSession: (tokens: AuthTokens) => void
   setAccessToken: (accessToken: string) => void
   setRole: (role: string | null) => void
+  markRoleDemotedRedirect: (value: boolean) => void
   clearSession: () => void
   expireSession: (message?: string) => void
   acknowledgeSessionExpired: () => void
@@ -30,6 +32,7 @@ export const useAuthStore = create<AuthState>()(
       role: null,
       sessionExpired: false,
       sessionExpiredMessage: null,
+      roleDemotedRedirect: false,
       setSession: (tokens) =>
         set({
           accessToken: tokens.accessToken,
@@ -40,6 +43,7 @@ export const useAuthStore = create<AuthState>()(
             null,
           sessionExpired: false,
           sessionExpiredMessage: null,
+          roleDemotedRedirect: false,
         }),
       setAccessToken: (accessToken) =>
         set((state) => ({
@@ -52,6 +56,8 @@ export const useAuthStore = create<AuthState>()(
         set({
           role: role?.trim() || null,
         }),
+      markRoleDemotedRedirect: (value) =>
+        set({ roleDemotedRedirect: value }),
       clearSession: () =>
         set({
           accessToken: null,
@@ -59,6 +65,7 @@ export const useAuthStore = create<AuthState>()(
           role: null,
           sessionExpired: false,
           sessionExpiredMessage: null,
+          roleDemotedRedirect: false,
         }),
       expireSession: (message) =>
         set({
@@ -68,6 +75,7 @@ export const useAuthStore = create<AuthState>()(
           sessionExpired: true,
           sessionExpiredMessage:
             message?.trim() || DEFAULT_SESSION_EXPIRED_MESSAGE,
+          roleDemotedRedirect: false,
         }),
       acknowledgeSessionExpired: () =>
         set({ sessionExpired: false, sessionExpiredMessage: null }),

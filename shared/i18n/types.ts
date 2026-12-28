@@ -94,7 +94,6 @@ export interface TranslationDictionary {
     selectDate: string
     pickADate: string
     selectBookingDate: string
-    selectTime: string
     guests: string
     decreaseGuests: string
     increaseGuests: string

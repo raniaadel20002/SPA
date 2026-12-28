@@ -7,6 +7,7 @@ import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 import { BlogImageField } from './BlogImageField'
 
 export interface SectionDraft {
+  clientKey: string
   id: number
   sectionNumber: number
   title: LocalizedTextFields

@@ -59,7 +59,6 @@ export const dePages: Pick<
     selectDate: 'DATUM WÄHLEN',
     pickADate: 'Datum wählen',
     selectBookingDate: 'Buchungsdatum wählen',
-    selectTime: 'UHRZEIT WÄHLEN',
     guests: 'GÄSTE',
     decreaseGuests: 'Gäste verringern',
     increaseGuests: 'Gäste erhöhen',

@@ -59,7 +59,6 @@ export const frPages: Pick<
     selectDate: 'CHOISIR UNE DATE',
     pickADate: 'Choisir une date',
     selectBookingDate: 'Choisir la date de réservation',
-    selectTime: "CHOISIR L'HEURE",
     guests: 'PERSONNES',
     decreaseGuests: 'Diminuer le nombre de personnes',
     increaseGuests: 'Augmenter le nombre de personnes',

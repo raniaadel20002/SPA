@@ -82,10 +82,18 @@ export function BookingSuccessModal({
                     </span>
                   </div>
                 )}
+                {booking.status && (
+                  <div className="flex items-center justify-between">
+                    <span>Status</span>
+                    <span className="font-semibold text-[#1A3419]">
+                      {booking.status}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between">
                   <span>{t.bookingCheckout.successTotalLabel}</span>
                   <span className="font-semibold text-[#267D32]">
-                    {booking.totalPrice}
+                    € {booking.totalPrice}
                   </span>
                 </div>
               </div>

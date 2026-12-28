@@ -11,12 +11,29 @@ interface ProgramListInputsProps {
   onExcludesChange: (value: string) => void
 }
 
-export function linesToLocalizedList(raw: string): LocalizedTextFields[] {
+export function linesToLocalizedList(
+  raw: string,
+  enOriginals?: ReadonlyArray<string>,
+  deOriginals?: ReadonlyArray<string>,
+  frOriginals?: ReadonlyArray<string>
+): LocalizedTextFields[] {
   return raw
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
-    .map((en) => ({ en }))
+    .map((en, index) => {
+      const matchesOriginalEn =
+        !enOriginals || (enOriginals[index] ?? '').trim() === en
+      return {
+        en,
+        ...(matchesOriginalEn && deOriginals?.[index]
+          ? { de: deOriginals[index] }
+          : {}),
+        ...(matchesOriginalEn && frOriginals?.[index]
+          ? { fr: frOriginals[index] }
+          : {}),
+      }
+    })
 }
 
 export function ProgramListInputs({

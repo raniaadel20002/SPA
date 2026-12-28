@@ -26,7 +26,6 @@ export interface CartBookingItem {
   currency: string
   totalPersons: number
   selectedDate?: string
-  selectedTime?: string
 }
 
 interface AddCartItemInput {
@@ -39,7 +38,6 @@ interface AddCartItemInput {
   currency: string
   totalPersons?: number
   selectedDate?: string
-  selectedTime?: string
 }
 
 interface BookingCartState {
@@ -86,7 +84,6 @@ export const useBookingCartStore = create<BookingCartState>()(
             currency: input.currency,
             totalPersons: existing.totalPersons + addedPersons,
             selectedDate: input.selectedDate || existing.selectedDate,
-            selectedTime: input.selectedTime || existing.selectedTime,
           }
           return { items: updated }
         }),

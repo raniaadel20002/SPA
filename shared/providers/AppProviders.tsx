@@ -14,7 +14,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     <MotionConfig reducedMotion="user">
       <QueryProvider>
         {children}
-        <Toaster richColors position="top-right" />
+        <Toaster richColors position="top-center" />
       </QueryProvider>
     </MotionConfig>
   )

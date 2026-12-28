@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { FiImage, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
+import { ConfirmActionButtons } from '@/components/adminComp/Common/ConfirmActionButtons'
 import {
   countFeaturedGalleryImages,
   MAX_FEATURED_GALLERY_IMAGES,
@@ -19,12 +20,13 @@ export function GalleryGrid() {
   const { data, isLoading } = useGalleryImages()
   const deleteMutation = useDeleteGalleryImage()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
 
   const images = data?.data ?? []
   const featuredCount = countFeaturedGalleryImages(images)
 
   const handleDelete = (item: GalleryImage) => {
-    if (!window.confirm(`Delete gallery image #${item.id}?`)) return
+    setConfirmDeleteId(null)
     deleteMutation.mutate(item.id, {
       onSuccess: () => {
         toast.success('Gallery image deleted', { position: 'top-center' })
@@ -90,15 +92,23 @@ export function GalleryGrid() {
                   <span className="text-xs font-medium text-[#1A3419]/70">
                     Photo #{item.id}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(item)}
-                    disabled={deleteMutation.isPending}
-                    aria-label={`Delete photo ${item.id}`}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
-                  >
-                    <FiTrash2 size={14} />
-                  </button>
+                  {confirmDeleteId === item.id ? (
+                    <ConfirmActionButtons
+                      disabled={deleteMutation.isPending}
+                      onConfirm={() => handleDelete(item)}
+                      onCancel={() => setConfirmDeleteId(null)}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(item.id)}
+                      disabled={deleteMutation.isPending}
+                      aria-label={`Delete photo ${item.id}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <FiTrash2 size={14} />
+                    </button>
+                  )}
                 </div>
               </div>
             )

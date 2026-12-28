@@ -59,7 +59,6 @@ export const enPages: Pick<
     selectDate: 'SELECT DATE',
     pickADate: 'Pick a date',
     selectBookingDate: 'Select booking date',
-    selectTime: 'SELECT TIME',
     guests: 'GUESTS',
     decreaseGuests: 'Decrease guests',
     increaseGuests: 'Increase guests',

@@ -171,11 +171,11 @@ export function BookingCheckoutView({ local = 'en' }: BookingCheckoutViewProps) 
                             {item.totalPersons}
                           </span>
                         </div>
-                        {item.kind === 'package' && (
-                          <p className="font-semibold text-[#267D32]">
-                            {t.bookingCart.packageBadge}
-                          </p>
-                        )}
+                        <p className="font-semibold text-[#267D32]">
+                          {item.kind === 'package'
+                            ? t.bookingCart.packageBadge
+                            : t.bookingCart.programBadge}
+                        </p>
                         <div className="flex items-center justify-between pt-0.5">
                           <span>
                             {item.totalPersons} × {item.currency}

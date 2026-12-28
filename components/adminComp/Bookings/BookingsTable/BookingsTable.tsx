@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { FiCheck, FiCheckCircle, FiEye, FiSearch, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
+import { ConfirmActionButtons } from '@/components/adminComp/Common/ConfirmActionButtons'
 import {
   BOOKING_FLOW_NOTE,
   canConfirmBooking,
@@ -33,13 +34,16 @@ const STATUS_OPTIONS: ReadonlyArray<{
 
 export function BookingsTable() {
   const [searchItem, setSearchItem] = useState('')
+  const [dateFilter, setDateFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState<'' | BookingStatusFilter>('')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
 
   const { data, isLoading } = useBookings({
     PageNumber: 1,
     PageSize: 50,
     SearchItem: searchItem.trim() || undefined,
+    Date: dateFilter.trim() || undefined,
     Status: statusFilter === '' ? undefined : statusFilter,
   })
 
@@ -89,13 +93,7 @@ export function BookingsTable() {
   }
 
   const handleDelete = (booking: Booking) => {
-    if (
-      !window.confirm(
-        `Delete booking #${booking.id} for ${booking.firstName} ${booking.lastName}?`
-      )
-    ) {
-      return
-    }
+    setConfirmDeleteId(null)
     deleteMutation.mutate(booking.id, {
       onSuccess: () =>
         toast.success('Booking deleted', { position: 'top-center' }),
@@ -144,6 +142,14 @@ export function BookingsTable() {
             </option>
           ))}
         </select>
+
+        <input
+          type="date"
+          aria-label="Filter by booking date"
+          value={dateFilter}
+          onChange={(e) => setDateFilter(e.target.value)}
+          className="h-10 rounded-full border border-[#1A3419]/15 bg-white px-4 text-xs font-semibold text-[#1A3419] focus:border-[#267D32] focus:outline-none"
+        />
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-[#1A3419]/10 bg-white">
@@ -182,14 +188,23 @@ export function BookingsTable() {
                         </p>
                         <p className="text-xs text-[#1A3419]/65">
                           {booking.phone}
+                          {booking.nationality ? ` · ${booking.nationality}` : ''}
                         </p>
+                        {booking.email && (
+                          <p className="text-xs text-[#1A3419]/55">
+                            {booking.email}
+                          </p>
+                        )}
                       </td>
                       <td className="px-5 py-3.5 text-[#1A3419]/75">
                         {booking.hotelName}
                         {booking.roomNo ? ` (${booking.roomNo})` : ''}
                       </td>
                       <td className="px-5 py-3.5 text-[#1A3419]/75">
-                        {booking.bookingDate}
+                        <p>{booking.bookingDate}</p>
+                        <p className="text-xs text-[#1A3419]/55">
+                          {booking.bookingItems?.length ?? 0} item(s)
+                        </p>
                       </td>
                       <td className="px-5 py-3.5 font-semibold">
                         € {booking.totalPrice}
@@ -242,16 +257,24 @@ export function BookingsTable() {
                               <FiCheckCircle size={14} />
                             </button>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(booking)}
-                            disabled={deleteMutation.isPending}
-                            aria-label={`Delete booking ${booking.id}`}
-                            title="Delete booking"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
-                          >
-                            <FiTrash2 size={14} />
-                          </button>
+                          {confirmDeleteId === booking.id ? (
+                            <ConfirmActionButtons
+                              disabled={deleteMutation.isPending}
+                              onConfirm={() => handleDelete(booking)}
+                              onCancel={() => setConfirmDeleteId(null)}
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(booking.id)}
+                              disabled={deleteMutation.isPending}
+                              aria-label={`Delete booking ${booking.id}`}
+                              title="Delete booking"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                            >
+                              <FiTrash2 size={14} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
