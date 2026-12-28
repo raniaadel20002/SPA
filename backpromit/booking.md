@@ -65,12 +65,12 @@ Schema
       "email": "string",
       "phone": "string",
       "nationality": "string",
-      "bookingDate": "2026-12-24",
+      "bookingDate": "2026-12-28",
       "hotelName": "string",
       "roomNo": "string",
       "totalPrice": 0,
       "status": "string",
-      "createdAt": "2026-12-24T13:17:51.520Z",
+      "createdAt": "2026-12-28T15:26:06.663Z",
       "bookingItems": [
         {
           "id": 0,
@@ -79,6 +79,7 @@ Schema
           "title": "string",
           "price": 0,
           "totalPersons": 0,
+          "timeFrom": "string",
           "subTotal": 0
         }
       ]
@@ -163,14 +164,15 @@ Schema
   "email": "string",
   "phone": "string",
   "nationality": "string",
-  "bookingDate": "2026-12-24",
+  "bookingDate": "2026-12-28",
   "hotelName": "string",
   "roomNo": "string",
   "bookingItems": [
     {
       "entityType": 0,
       "entityId": 0,
-      "totalPersons": 0
+      "totalPersons": 0,
+      "timeFrom": "string"
     }
   ]
 }
@@ -195,12 +197,12 @@ Schema
     "email": "string",
     "phone": "string",
     "nationality": "string",
-    "bookingDate": "2026-12-24",
+    "bookingDate": "2026-12-28",
     "hotelName": "string",
     "roomNo": "string",
     "totalPrice": 0,
     "status": "string",
-    "createdAt": "2026-12-24T13:17:51.531Z",
+    "createdAt": "2026-12-28T15:26:06.670Z",
     "bookingItems": [
       {
         "id": 0,
@@ -209,6 +211,7 @@ Schema
         "title": "string",
         "price": 0,
         "totalPersons": 0,
+        "timeFrom": "string",
         "subTotal": 0
       }
     ]
@@ -305,12 +308,12 @@ Schema
     "email": "string",
     "phone": "string",
     "nationality": "string",
-    "bookingDate": "2026-12-24",
+    "bookingDate": "2026-12-28",
     "hotelName": "string",
     "roomNo": "string",
     "totalPrice": 0,
     "status": "string",
-    "createdAt": "2026-12-24T13:17:51.539Z",
+    "createdAt": "2026-12-28T15:26:06.676Z",
     "bookingItems": [
       {
         "id": 0,
@@ -319,6 +322,7 @@ Schema
         "title": "string",
         "price": 0,
         "totalPersons": 0,
+        "timeFrom": "string",
         "subTotal": 0
       }
     ]
@@ -501,12 +505,12 @@ Schema
     "email": "string",
     "phone": "string",
     "nationality": "string",
-    "bookingDate": "2026-12-24",
+    "bookingDate": "2026-12-28",
     "hotelName": "string",
     "roomNo": "string",
     "totalPrice": 0,
     "status": "string",
-    "createdAt": "2026-12-24T13:17:51.553Z",
+    "createdAt": "2026-12-28T15:26:06.687Z",
     "bookingItems": [
       {
         "id": 0,
@@ -515,6 +519,7 @@ Schema
         "title": "string",
         "price": 0,
         "totalPersons": 0,
+        "timeFrom": "string",
         "subTotal": 0
       }
     ]
@@ -611,12 +616,12 @@ Schema
     "email": "string",
     "phone": "string",
     "nationality": "string",
-    "bookingDate": "2026-12-24",
+    "bookingDate": "2026-12-28",
     "hotelName": "string",
     "roomNo": "string",
     "totalPrice": 0,
     "status": "string",
-    "createdAt": "2026-12-24T13:17:51.561Z",
+    "createdAt": "2026-12-28T15:26:06.693Z",
     "bookingItems": [
       {
         "id": 0,
@@ -625,6 +630,7 @@ Schema
         "title": "string",
         "price": 0,
         "totalPersons": 0,
+        "timeFrom": "string",
         "subTotal": 0
       }
     ]

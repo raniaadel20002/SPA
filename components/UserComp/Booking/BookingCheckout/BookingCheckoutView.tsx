@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { FiChevronRight, FiImage, FiShoppingCart } from 'react-icons/fi'
 import { Navbar } from '@/components/UserComp/Common/Navbar'
 import {
+  formatBookingTimeDisplay,
   isPastBookingDate,
   useBookingCartStore,
   useCartHydrated,
@@ -68,6 +69,8 @@ export function BookingCheckoutView({ local = 'en' }: BookingCheckoutViewProps) 
     minBookingDate && isPastBookingDate(rawDefaultDate, minBookingDate)
       ? ''
       : rawDefaultDate
+  const defaultBookingTime =
+    displayItems.find((item) => item.selectedTime)?.selectedTime ?? ''
 
   const handleBookingSuccess = (booking: Booking) => {
     setConfirmedBooking(booking)
@@ -132,9 +135,11 @@ export function BookingCheckoutView({ local = 'en' }: BookingCheckoutViewProps) 
                   kind: item.kind,
                   entityId: item.entityId,
                   totalPersons: item.totalPersons,
+                  timeFrom: item.selectedTime,
                 }))}
                 local={local}
                 defaultBookingDate={defaultBookingDate}
+                defaultBookingTime={defaultBookingTime}
                 onSuccess={handleBookingSuccess}
               />
             </section>
@@ -162,6 +167,14 @@ export function BookingCheckoutView({ local = 'en' }: BookingCheckoutViewProps) 
                             <span>{t.bookingCheckout.dateLabel}</span>
                             <span className="font-semibold text-[#1A3419]">
                               {item.selectedDate}
+                            </span>
+                          </div>
+                        )}
+                        {item.selectedTime && (
+                          <div className="flex items-center justify-between">
+                            <span>{t.bookingCheckout.timeLabel}</span>
+                            <span className="font-semibold text-[#1A3419]">
+                              {formatBookingTimeDisplay(item.selectedTime)}
                             </span>
                           </div>
                         )}

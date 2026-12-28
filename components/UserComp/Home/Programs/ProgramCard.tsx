@@ -6,7 +6,10 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { FiClock, FiImage, FiShoppingCart } from 'react-icons/fi'
 import { toast } from 'sonner'
-import { useBookingCartStore } from '@/features/bookings'
+import {
+  formatBookingTimeDisplay,
+  useBookingCartStore,
+} from '@/features/bookings'
 import type { Program } from '@/features/programs'
 import { resolveProgramIconSrc } from '@/shared/constants/programIcons'
 import { getTranslations } from '@/shared/i18n'
@@ -71,6 +74,7 @@ export function ProgramCard({ program, local }: ProgramCardProps) {
       unitPrice: program.price,
       currency,
       totalPersons: 1,
+      selectedTime: formatBookingTimeDisplay(program.timeFrom) || undefined,
     })
     toast.success(`${program.name} ${t.bookingSidebar.addedToCartSuffix}`, {
       position: 'top-center',

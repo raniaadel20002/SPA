@@ -2,7 +2,11 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import { FiX } from 'react-icons/fi'
-import type { Booking, BookingEntityKind } from '@/features/bookings'
+import {
+  formatBookingTimeDisplay,
+  type Booking,
+  type BookingEntityKind,
+} from '@/features/bookings'
 import { getTranslations } from '@/shared/i18n'
 import { BookingForm } from './BookingForm'
 
@@ -16,6 +20,7 @@ interface DirectBookingModalProps {
   unitPrice: number
   currency: string
   defaultBookingDate?: string
+  defaultBookingTime?: string
   onClose: () => void
   onSuccess: (booking: Booking) => void
 }
@@ -30,11 +35,13 @@ export function DirectBookingModal({
   unitPrice,
   currency,
   defaultBookingDate,
+  defaultBookingTime,
   onClose,
   onSuccess,
 }: DirectBookingModalProps) {
   const t = getTranslations(local)
   const totalPrice = unitPrice * guests
+  const formattedTime = formatBookingTimeDisplay(defaultBookingTime)
 
   return (
     <AnimatePresence>
@@ -80,6 +87,7 @@ export function DirectBookingModal({
                     : t.bookingCart.guestsPlural}{' '}
                   × {currency}
                   {unitPrice}
+                  {formattedTime ? ` · ${formattedTime}` : ''}
                 </span>
                 <span className="text-base font-bold text-[#1A3419]">
                   {t.bookingCheckout.total}: {currency}
@@ -94,10 +102,12 @@ export function DirectBookingModal({
                   kind: entityKind,
                   entityId,
                   totalPersons: guests,
+                  timeFrom: defaultBookingTime,
                 },
               ]}
               local={local}
               defaultBookingDate={defaultBookingDate}
+              defaultBookingTime={defaultBookingTime}
               heading={t.bookingCheckout.modalTitle}
               onSuccess={onSuccess}
             />

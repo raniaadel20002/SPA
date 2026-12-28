@@ -19,8 +19,10 @@ export {
 } from './hooks/useBookingMutations'
 export { bookingsService } from './services/bookingsService'
 export {
+  formatBookingTimeDisplay,
   getTodayBookingDate,
   isPastBookingDate,
+  normalizeBookingTime,
   useTodayBookingDate,
 } from './utils/bookingDate'
 export {

@@ -3,9 +3,11 @@
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import {
+  formatBookingTimeDisplay,
   getTodayBookingDate,
   hasResolvedBookingEntityTypes,
   isPastBookingDate,
+  normalizeBookingTime,
   resolveBookingEntityType,
   useCreateBooking,
   useTodayBookingDate,
@@ -14,66 +16,34 @@ import {
   type CreateBookingItemDto,
 } from '@/features/bookings'
 import { getTranslations } from '@/shared/i18n'
+import {
+  BOOKING_INPUT_CLASS_NAME,
+  BOOKING_LABEL_CLASS_NAME,
+  BookingTextField,
+} from './BookingTextField'
 
 export interface BookingSubmissionItem {
   kind: BookingEntityKind
   entityId: number
   totalPersons: number
+  timeFrom?: string
 }
 
 interface BookingFormProps {
   items: ReadonlyArray<BookingSubmissionItem>
   local?: string
   defaultBookingDate?: string
+  defaultBookingTime?: string
   onSuccess: (booking: Booking) => void
   className?: string
   heading?: string
-}
-
-const INPUT_CLASS_NAME =
-  'mt-1.5 h-11 w-full rounded-xl border border-[#1A3419]/15 bg-[#F8F8EF]/70 px-3.5 text-sm text-[#1A3419] placeholder:text-[#1A3419]/40 focus:border-[#267D32] focus:bg-white focus:outline-none'
-
-const LABEL_CLASS_NAME = 'block text-xs font-semibold text-[#1A3419]'
-
-interface BookingTextFieldProps {
-  id: string
-  label: string
-  type?: 'text' | 'email' | 'tel'
-  value: string
-  placeholder: string
-  onChange: (value: string) => void
-}
-
-function BookingTextField({
-  id,
-  label,
-  type = 'text',
-  value,
-  placeholder,
-  onChange,
-}: BookingTextFieldProps) {
-  return (
-    <div>
-      <label htmlFor={id} className={LABEL_CLASS_NAME}>
-        {label}
-      </label>
-      <input
-        id={id}
-        type={type}
-        required
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className={INPUT_CLASS_NAME}
-      />
-    </div>
-  )
 }
 
 export function BookingForm({
   items,
   local = 'en',
   defaultBookingDate = '',
+  defaultBookingTime = '',
   onSuccess,
   className = '',
   heading,
@@ -89,6 +59,11 @@ export function BookingForm({
   const [nationality, setNationality] = useState('')
   const [bookingDate, setBookingDate] = useState(() =>
     isPastBookingDate(defaultBookingDate) ? '' : defaultBookingDate
+  )
+  const [bookingTime, setBookingTime] = useState(
+    () =>
+      formatBookingTimeDisplay(defaultBookingTime || items[0]?.timeFrom) ||
+      '18:00'
   )
   const [hotelName, setHotelName] = useState('')
   const [roomNo, setRoomNo] = useState('')
@@ -142,6 +117,9 @@ export function BookingForm({
         entityType,
         entityId: item.entityId,
         totalPersons: Math.max(1, item.totalPersons),
+        timeFrom: normalizeBookingTime(
+          items.length === 1 ? bookingTime : item.timeFrom ?? bookingTime
+        ),
       })
     }
 
@@ -217,7 +195,7 @@ export function BookingForm({
         />
 
         <div>
-          <label htmlFor="booking-date" className={LABEL_CLASS_NAME}>
+          <label htmlFor="booking-date" className={BOOKING_LABEL_CLASS_NAME}>
             {t.bookingCheckout.bookingDateLabel}
           </label>
           <input
@@ -242,7 +220,7 @@ export function BookingForm({
                 })
               }
             }}
-            className={INPUT_CLASS_NAME}
+            className={BOOKING_INPUT_CLASS_NAME}
           />
           {hasPastDate && (
             <p className="mt-1 text-xs font-medium text-red-700">
@@ -265,6 +243,19 @@ export function BookingForm({
           placeholder={t.bookingCheckout.roomNoPlaceholder}
           onChange={setRoomNo}
         />
+        <div>
+          <label htmlFor="booking-time" className={BOOKING_LABEL_CLASS_NAME}>
+            {t.bookingCheckout.bookingTimeLabel}
+          </label>
+          <input
+            id="booking-time"
+            type="time"
+            required
+            value={bookingTime}
+            onChange={(e) => setBookingTime(e.target.value)}
+            className={BOOKING_INPUT_CLASS_NAME}
+          />
+        </div>
       </div>
 
       <p className="mt-5 text-center text-xs text-[#1A3419]/60">

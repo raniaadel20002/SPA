@@ -94,6 +94,7 @@ export interface TranslationDictionary {
     selectDate: string
     pickADate: string
     selectBookingDate: string
+    selectTime: string
     guests: string
     decreaseGuests: string
     increaseGuests: string
@@ -375,11 +376,13 @@ export interface TranslationDictionary {
     nationalityLabel: string
     nationalityPlaceholder: string
     bookingDateLabel: string
+    bookingTimeLabel: string
     hotelNameLabel: string
     hotelNamePlaceholder: string
     roomNoLabel: string
     roomNoPlaceholder: string
     dateLabel: string
+    timeLabel: string
     guestsLabel: string
     termsNotice: string
     confirmButton: string

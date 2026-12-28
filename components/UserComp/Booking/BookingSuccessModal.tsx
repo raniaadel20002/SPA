@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import Image from 'next/image'
 import { FiX } from 'react-icons/fi'
-import type { Booking } from '@/features/bookings'
+import { formatBookingTimeDisplay, type Booking } from '@/features/bookings'
 import { getTranslations } from '@/shared/i18n'
 
 interface BookingSuccessModalProps {
@@ -82,6 +82,22 @@ export function BookingSuccessModal({
                     </span>
                   </div>
                 )}
+                {booking.bookingItems?.map((item) => {
+                  const formattedTime = formatBookingTimeDisplay(item.timeFrom)
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <span className="truncate">{item.title}</span>
+                      <span className="shrink-0 font-semibold text-[#1A3419]">
+                        {formattedTime
+                          ? `${formattedTime} · ${item.totalPersons}×`
+                          : `${item.totalPersons}×`}
+                      </span>
+                    </div>
+                  )
+                })}
                 {booking.status && (
                   <div className="flex items-center justify-between">
                     <span>Status</span>

@@ -160,9 +160,11 @@ export function BookingCartView({ local = 'en' }: BookingCartViewProps) {
                           <p className="truncate text-xs font-semibold text-[#1A3419]">
                             {item.title}
                           </p>
-                          {item.selectedDate && (
+                          {(item.selectedDate || item.selectedTime) && (
                             <p className="mt-0.5 text-[11px] text-[#1A3419]/60">
-                              {item.selectedDate}
+                              {[item.selectedDate, item.selectedTime]
+                                .filter(Boolean)
+                                .join(' · ')}
                             </p>
                           )}
                         </div>

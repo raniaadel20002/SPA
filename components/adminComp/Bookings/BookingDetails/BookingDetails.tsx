@@ -6,6 +6,7 @@ import {
   BOOKING_FLOW_NOTE,
   canConfirmBooking,
   canFinishBooking,
+  formatBookingTimeDisplay,
   getBookingStatusInfo,
   getConfirmDisabledReason,
   getFinishDisabledReason,
@@ -170,21 +171,25 @@ export function BookingDetails({
             Items ({activeBooking.bookingItems?.length ?? 0})
           </p>
           <ul className="mt-3 divide-y divide-[#1A3419]/8">
-            {activeBooking.bookingItems?.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-center justify-between py-2.5"
-              >
-                <div>
-                  <p className="font-medium">{item.title}</p>
-                  <p className="text-xs text-[#1A3419]/65">
-                    {item.entityType} · {item.totalPersons} persons × €
-                    {item.price}
-                  </p>
-                </div>
-                <span className="font-semibold">€ {item.subTotal}</span>
-              </li>
-            ))}
+            {activeBooking.bookingItems?.map((item) => {
+              const formattedTime = formatBookingTimeDisplay(item.timeFrom)
+              return (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between py-2.5"
+                >
+                  <div>
+                    <p className="font-medium">{item.title}</p>
+                    <p className="text-xs text-[#1A3419]/65">
+                      {item.entityType} · {item.totalPersons} persons × €
+                      {item.price}
+                      {formattedTime ? ` · ${formattedTime}` : ''}
+                    </p>
+                  </div>
+                  <span className="font-semibold">€ {item.subTotal}</span>
+                </li>
+              )
+            })}
           </ul>
           <div className="mt-3 flex items-center justify-between border-t border-[#1A3419]/10 pt-3">
             <span className="font-semibold">Total</span>

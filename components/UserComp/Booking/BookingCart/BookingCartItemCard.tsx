@@ -4,13 +4,17 @@ import Image from 'next/image'
 import { useState } from 'react'
 import {
   FiCalendar,
+  FiClock,
   FiImage,
   FiMinus,
   FiPlus,
   FiTrash2,
   FiUsers,
 } from 'react-icons/fi'
-import type { CartBookingItem } from '@/features/bookings'
+import {
+  formatBookingTimeDisplay,
+  type CartBookingItem,
+} from '@/features/bookings'
 import { getTranslations } from '@/shared/i18n'
 import { resolveMediaUrl } from '@/shared/utils/mediaUrl'
 
@@ -32,6 +36,7 @@ export function BookingCartItemCard({
   const [imageFailed, setImageFailed] = useState(false)
   const imageSrc = resolvedImage && !imageFailed ? resolvedImage : null
   const subtotal = item.unitPrice * item.totalPersons
+  const formattedTime = formatBookingTimeDisplay(item.selectedTime)
   const badgeText =
     item.categoryLabel?.trim() ||
     (item.kind === 'package'
@@ -71,6 +76,12 @@ export function BookingCartItemCard({
                 <span className="inline-flex items-center gap-1.5">
                   <FiCalendar size={13} className="text-[#267D32]" />
                   <span>{item.selectedDate}</span>
+                </span>
+              )}
+              {formattedTime && (
+                <span className="inline-flex items-center gap-1.5">
+                  <FiClock size={13} className="text-[#267D32]" />
+                  <span>{formattedTime}</span>
                 </span>
               )}
               <span className="inline-flex items-center gap-1.5">

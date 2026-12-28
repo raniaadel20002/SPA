@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { FiCheck, FiCheckCircle, FiEye, FiSearch, FiTrash2 } from 'react-icons/fi'
+import { FiCheck, FiCheckCircle, FiEye, FiTrash2 } from 'react-icons/fi'
 import { toast } from 'sonner'
 import { AdminShell } from '@/components/adminComp/Common/AdminShell'
 import { ConfirmActionButtons } from '@/components/adminComp/Common/ConfirmActionButtons'
@@ -9,6 +9,7 @@ import {
   BOOKING_FLOW_NOTE,
   canConfirmBooking,
   canFinishBooking,
+  formatBookingTimeDisplay,
   getBookingStatusInfo,
   getConfirmDisabledReason,
   getFinishDisabledReason,
@@ -19,32 +20,36 @@ import {
   type Booking,
   type BookingStatusFilter,
 } from '@/features/bookings'
+import { usePrograms } from '@/features/programs'
 import { BookingDetails } from '../BookingDetails/BookingDetails'
-
-const STATUS_OPTIONS: ReadonlyArray<{
-  label: string
-  value: '' | BookingStatusFilter
-}> = [
-  { label: 'All Statuses', value: '' },
-  { label: 'Pending', value: 0 },
-  { label: 'Confirmed (Awaiting Arrival, No Payment)', value: 1 },
-  { label: 'Finished (Delivered & Paid)', value: 2 },
-  { label: 'Cancelled', value: 3 },
-]
+import { BookingsFilters } from './BookingsFilters'
 
 export function BookingsTable() {
   const [searchItem, setSearchItem] = useState('')
+  const [phone, setPhone] = useState('')
+  const [nationality, setNationality] = useState('')
   const [dateFilter, setDateFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState<'' | BookingStatusFilter>('')
+  const [programId, setProgramId] = useState('')
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
+
+  const { data: programsData } = usePrograms({
+    PageNumber: 1,
+    PageSize: 100,
+    includeInactive: true,
+    acceptLanguage: 'en',
+  })
 
   const { data, isLoading } = useBookings({
     PageNumber: 1,
     PageSize: 50,
     SearchItem: searchItem.trim() || undefined,
+    Phone: phone.trim() || undefined,
+    Nationality: nationality.trim() || undefined,
     Date: dateFilter.trim() || undefined,
     Status: statusFilter === '' ? undefined : statusFilter,
+    ProgramId: programId ? Number(programId) : undefined,
   })
 
   const confirmMutation = useConfirmBooking()
@@ -109,48 +114,21 @@ export function BookingsTable() {
         {BOOKING_FLOW_NOTE}
       </div>
 
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[240px] flex-1">
-          <FiSearch
-            size={15}
-            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[#1A3419]/45"
-          />
-          <input
-            type="search"
-            value={searchItem}
-            onChange={(e) => setSearchItem(e.target.value)}
-            placeholder="Search by guest name, email, or hotel..."
-            className="h-10 w-full rounded-full border border-[#1A3419]/15 bg-white pr-4 pl-10 text-sm text-[#1A3419] focus:border-[#267D32] focus:outline-none"
-          />
-        </div>
-
-        <select
-          aria-label="Filter by status"
-          value={statusFilter}
-          onChange={(e) =>
-            setStatusFilter(
-              e.target.value === ''
-                ? ''
-                : (Number(e.target.value) as BookingStatusFilter)
-            )
-          }
-          className="h-10 rounded-full border border-[#1A3419]/15 bg-white px-4 text-xs font-semibold text-[#1A3419] focus:border-[#267D32] focus:outline-none"
-        >
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={String(opt.value)} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-
-        <input
-          type="date"
-          aria-label="Filter by booking date"
-          value={dateFilter}
-          onChange={(e) => setDateFilter(e.target.value)}
-          className="h-10 rounded-full border border-[#1A3419]/15 bg-white px-4 text-xs font-semibold text-[#1A3419] focus:border-[#267D32] focus:outline-none"
-        />
-      </div>
+      <BookingsFilters
+        searchItem={searchItem}
+        phone={phone}
+        nationality={nationality}
+        dateFilter={dateFilter}
+        statusFilter={statusFilter}
+        programId={programId}
+        programs={programsData?.data ?? []}
+        onSearchChange={setSearchItem}
+        onPhoneChange={setPhone}
+        onNationalityChange={setNationality}
+        onDateChange={setDateFilter}
+        onStatusChange={setStatusFilter}
+        onProgramChange={setProgramId}
+      />
 
       <div className="overflow-hidden rounded-2xl border border-[#1A3419]/10 bg-white">
         {isLoading ? (
@@ -179,6 +157,13 @@ export function BookingsTable() {
                   const statusInfo = getBookingStatusInfo(booking.status)
                   const allowConfirm = canConfirmBooking(booking.status)
                   const allowFinish = canFinishBooking(booking.status)
+                  const itemTimes = Array.from(
+                    new Set(
+                      (booking.bookingItems ?? [])
+                        .map((item) => formatBookingTimeDisplay(item.timeFrom))
+                        .filter(Boolean)
+                    )
+                  ).join(', ')
 
                   return (
                     <tr key={booking.id} className="hover:bg-[#F8F8EF]/60">
@@ -204,6 +189,7 @@ export function BookingsTable() {
                         <p>{booking.bookingDate}</p>
                         <p className="text-xs text-[#1A3419]/55">
                           {booking.bookingItems?.length ?? 0} item(s)
+                          {itemTimes ? ` · ${itemTimes}` : ''}
                         </p>
                       </td>
                       <td className="px-5 py-3.5 font-semibold">

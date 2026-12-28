@@ -7,6 +7,7 @@ export interface BookingItem {
   title: string
   price: number
   totalPersons: number
+  timeFrom: string
   subTotal: number
 }
 
@@ -41,6 +42,7 @@ export interface CreateBookingItemDto {
   entityType: number
   entityId: number
   totalPersons: number
+  timeFrom: string
 }
 
 export interface CreateBookingDto {
